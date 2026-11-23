@@ -25,13 +25,14 @@ Giữ ảnh cũ để tham khảo; website dùng v2.
 `MarbleFrame` thêm `foil` (mặc định bật để tương thích); `Stationery` tắt phần nhũ
 cũ, giữ nền giấy mềm. Bỏ mask desktop từng làm hoa màn thông tin bị nhạt.
 
-`BotanicalFoil` vẽ luồng nhũ mịn, quầng champagne và điểm lóe nhỏ, cùng bảng màu màn
-mở đầu. Góc ảnh không có hiệu ứng. Canvas giới hạn DPR 1.5, khoảng 30 lần vẽ/giây;
-240 hạt cho góc hẹp hơn 300px, còn lại 440 hạt. Không nhận tương tác, không đọc bởi trợ năng.
+`ChampagneSweep` dùng một canvas cho toàn bộ khung nhìn bên trong thiệp. Dải nhũ lướt
+trong 4 giây và tan dần. Dải nghỉ 4 giây trước lượt tiếp theo. Mỗi mục nội dung có
+một lượt dịu hơn khi khách dừng cuộn. Canvas nằm sau nội dung, giới hạn DPR 1.5 và
+khoảng 30 lần vẽ mỗi giây. Trên màn hẹp, dải gọn hơn và chỉ có một điểm lóe.
 
-`useVisibleMotion` dừng vòng vẽ khi góc hoa khuất hoặc tab ẩn. Theo dõi `data-opening`
-để dừng cả khi mở/xem lại màn cửa. Canvas giữ khung cuối khi tạm dừng và tiếp tục thời
-gian khi chạy lại. Giảm chuyển động giữ hoa tĩnh và ẩn canvas.
+Dải sáng đang chạy tiếp tục khi cuộn, kể cả khi chuyển mục. Lượt tiếp theo chờ cho
+đến khi dừng cuộn. Tab ẩn, hộp thoại ảnh/QR và xem lại màn cửa tạm dừng hiệu ứng.
+Cài đặt giảm chuyển động ẩn canvas và dừng vẽ.
 
 ## Kiểm tra
 
@@ -41,8 +42,7 @@ Guestbook giả lập trong trình duyệt, không gửi ra Firebase.
 
 Đã kiểm tra 320×568, 390×844, 768×1024, 1920×1080, 2560×1080, 568×320:
 tỷ lệ hoa, không tràn ngang, điều hướng, album, QR, biểu mẫu và xoay màn hình.
-Kiểm tra pixel canvas xác nhận nhũ được vẽ/thay đổi khi chạy và giữ nguyên khi dừng
-do ẩn tab, khuất màn hình, mở/xem lại cửa hoặc giảm chuyển động.
+Kiểm tra pixel canvas xác nhận dải nhũ dịch chuyển và được xóa khi tạm dừng.
 Build thành công, 170 unit test đạt; lint không có lỗi, còn hai cảnh báo cũ ở chibi.
 
 Ảnh và báo cáo: `output/floral-corners/`.

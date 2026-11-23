@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { AudioToggle } from './components/AudioToggle'
+import { ChampagneSweep } from './components/decor/ChampagneSweep'
 import { ChapterNav, type Chapter } from './components/ChapterNav'
 import { LightLayer } from './components/LightLayer'
 import { ToastProvider } from './components/ToastProvider'
@@ -94,6 +95,7 @@ function App() {
         <ChapterNav chapters={chapters} />
         {wedding.music && <AudioToggle track={wedding.music} opening={opening} />}
         <main key={invitationVersion}>
+          {!opening && <ChampagneSweep />}
           <Hero content={wedding} onReplay={opening ? undefined : replayOpening} />
           <Details content={wedding} />
           {showLocations && <Locations content={wedding} />}

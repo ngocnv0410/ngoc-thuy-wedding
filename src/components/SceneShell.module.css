@@ -10,10 +10,10 @@
   scroll-margin-top: 0;
 }
 
-/* Nội dung nằm trên hoạ tiết trang trí (hoa, nền loang: svg aria-hidden, absolute, z-index 0). */
+/* Nội dung nằm trên nền góc hoa và dải champagne phủ khung nhìn. */
 .scene > :not([aria-hidden='true']) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 /* Tông nền theo "giờ trong ngày" — biên độ hẹp trong palette. */

@@ -86,7 +86,7 @@ Kiểm tra chuyển động theo chương và chân đứng yên trên bản bui
 
 Trang dùng cụm mẫu đơn kem ngà có cánh nổi như màn mở đầu, hoa baby và lá olive nhạt.
 Bìa/cuối thiệp dùng cụm lớn, rõ nét; các mục dùng cụm vừa; album gọn hơn và góc ảnh nhỏ.
-Góc trang có luồng hạt nhũ champagne và quầng sáng mềm; nền giấy đã bỏ các vệt vàng cũ.
+Dải nhũ champagne lướt qua khung nhìn với quầng sáng mềm và nghỉ 4 giây giữa các lượt. Cuộn trang không ngắt lượt đang chạy.
 Góc ảnh chỉ có hoa lá. Ảnh xem trước khi
 chia sẻ link tiếp tục dùng bộ cành lá cũ. Xem [tài nguyên, prompt và kiểm tra](docs/floral-corners.md).
 

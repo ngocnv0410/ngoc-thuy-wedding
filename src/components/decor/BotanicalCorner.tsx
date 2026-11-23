@@ -1,14 +1,13 @@
 import type { CSSProperties } from 'react'
 import { useVisibleMotion } from '../../motion/useVisibleMotion'
-import { BotanicalFoil } from './BotanicalFoil'
 import styles from './BotanicalCorner.module.css'
 
 export type BotanicalCornerName = 'top-left' | 'bottom-right'
 export type BotanicalVariant = 'cover' | 'section' | 'compact' | 'photo'
 
-/** A transparent floral branch; its optional foil ribbon never participates in layout. */
-export function BotanicalCorner({ corner, variant = 'section', index = 0, shimmer = false }: {
-  corner: BotanicalCornerName; variant?: BotanicalVariant; index?: number; shimmer?: boolean
+/** Transparent floral artwork, separate from the viewport lighting. */
+export function BotanicalCorner({ corner, variant = 'section', index = 0 }: {
+  corner: BotanicalCornerName; variant?: BotanicalVariant; index?: number
 }) {
   const { ref, active } = useVisibleMotion<HTMLSpanElement>()
   const artwork = corner === 'bottom-right' ? 'botanical-floral-calla-bottom' : 'botanical-floral-calla'
@@ -26,7 +25,6 @@ export function BotanicalCorner({ corner, variant = 'section', index = 0, shimme
       <img src={`${base}.webp`} srcSet={`${base}-320.webp 320w, ${base}.webp 640w, ${base}-960.webp 960w`}
         sizes={sizes}
         width="640" height="747" alt="" loading="lazy" decoding="async" />
-      {shimmer && <BotanicalFoil active={active} phase={index} />}
     </span>
   </span>
 }

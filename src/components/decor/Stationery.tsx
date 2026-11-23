@@ -21,7 +21,7 @@ export function Stationery({ seed, drapes, decoration, tone = 'light' }: Station
     <div className={styles.stationery} data-tone={tone} aria-hidden="true">
       <MarbleFrame seed={seed} tone={tone} foil={false} />
       {(drapes ?? ['top-left', 'bottom-right']).map((corner, index) => (
-        <BotanicalCorner key={corner} corner={corner} index={index} shimmer variant={decoration ?? (drapes ? 'cover' : 'section')} />
+        <BotanicalCorner key={corner} corner={corner} index={index} variant={decoration ?? (drapes ? 'cover' : 'section')} />
       ))}
     </div>
   )
