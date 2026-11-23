@@ -30,12 +30,9 @@ export function OpeningAtmosphere({ opening }: { opening: boolean }) {
     pen.fillStyle = glow; pen.fillRect(0, 0, 40, 40)
     const resize = () => {
       viewportWidth = canvas.clientWidth; viewportHeight = canvas.clientHeight
-      const style = getComputedStyle(canvas)
-      const artWidth = Number(style.getPropertyValue('--opening-art-width')) || 852
-      const artHeight = Number(style.getPropertyValue('--opening-art-height')) || 1847
-      const fit = Math.min(viewportWidth / artWidth, viewportHeight / artHeight)
-      width = artWidth * fit; height = artHeight * fit
-      offsetX = (viewportWidth - width) / 2; offsetY = (viewportHeight - height) / 2
+      // The complete gate is fitted to both viewport axes; keep its foil accents aligned.
+      width = viewportWidth; height = viewportHeight
+      offsetX = 0; offsetY = 0
       const ratio = Math.min(devicePixelRatio || 1, 1.5)
       canvas.width = Math.round(viewportWidth * ratio); canvas.height = Math.round(viewportHeight * ratio)
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)

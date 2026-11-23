@@ -1,5 +1,8 @@
 .scene {
   position: relative;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
   background: var(--scene-bg);
   color: var(--scene-ink);
   padding-block: var(--section-gap);

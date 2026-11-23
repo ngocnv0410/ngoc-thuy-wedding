@@ -47,22 +47,20 @@ try {
     }
 
     await page.getByRole('button', { name: 'Bật nhạc nền' }).click()
-    await page.getByRole('button', { name: 'Chọn chế độ thiệp' }).click()
-    for (const [label, dance] of [['BAD', 'ateez-bad'], ['BANG BANG', 'bang-bang-bang']]) {
-      await page.getByRole('radio', { name: label, exact: true }).check()
-      const canvas = `#bia [data-dance-2d="${dance}"][data-ready="true"] canvas`
-      await page.waitForFunction(selector => Number(document.querySelector(selector)?.dataset.frame) > 0, canvas)
-      const frame = await page.locator(canvas).getAttribute('data-frame')
-      await page.waitForFunction(({ selector, frame }) => {
-        const next = document.querySelector(selector)?.dataset.frame
-        return next !== undefined && next !== frame
-      }, { selector: canvas, frame })
-    }
-    await page.getByRole('radio', { name: 'Nguyên bản' }).check()
+    await page.getByRole('button', { name: 'Mở trình phát nhạc' }).click()
+    assert.equal(await page.getByRole('radio').count(), 0, 'player does not offer invitation modes')
+    const canvas = '#bia [data-dance-2d="ateez-bad"][data-ready="true"] canvas'
+    await page.waitForFunction(selector => Number(document.querySelector(selector)?.dataset.frame) > 0, canvas)
+    const frame = await page.locator(canvas).getAttribute('data-frame')
+    await page.waitForFunction(({ selector, frame }) => {
+      const next = document.querySelector(selector)?.dataset.frame
+      return next !== undefined && next !== frame
+    }, { selector: canvas, frame })
+    await page.goto(base, { waitUntil: 'networkidle' })
     await page.locator('#bia [data-story="welcome"]').waitFor()
     assert.equal(await page.locator('[data-dance-2d]').count(), 0)
     assert.deepEqual(errors, [])
-    console.log(`${width}px: chapter gestures, dance links, and mode switches during playback OK`)
+    console.log(`${width}px: chapter gestures, dance links, playback and player without mode selector OK`)
     await page.close()
   }
 } finally { await browser.close() }

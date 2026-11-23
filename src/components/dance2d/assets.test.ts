@@ -1,15 +1,25 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import type { SpriteClip } from './frames'
-for (const id of ['ateez-bad','bang-bang-bang']) describe(`${id} shipped atlas`,()=>{
-  it('contains every referenced frame with no missing atlas',()=>{
-    const dir=`public/dance/${id}/`
-    const clip: SpriteClip=JSON.parse(readFileSync(dir+'manifest.json','utf8'))
-    expect(clip.fps).toBe(15)
-    expect(clip.frameCount).toBe(Math.ceil(clip.duration*clip.fps))
-    for(const actor of ['bride','groom'] as const){
-      expect(clip.actors[actor].length).toBe(Math.ceil(clip.frameCount/clip.perAtlas))
-      for(const name of clip.actors[actor]) expect(existsSync(dir+name), name).toBe(true)
-    }
+for (const [id, fps] of [['ateez-bad', 24], ['bang-bang-bang', 15]] as const) {
+  describe(`${id} shipped atlas`, () => {
+    it('contains every referenced frame with no missing atlas', () => {
+      const dir = `public/dance/${id}/`
+      const manifest = readFileSync(dir + 'manifest.json')
+      const clip: SpriteClip = JSON.parse(manifest.toString('utf8'))
+      expect(clip.fps).toBe(fps)
+      expect(clip.frameCount).toBe(Math.ceil(clip.duration * clip.fps))
+      expect('atlases' in clip).toBe(id === 'ateez-bad')
+      const layers = 'atlases' in clip ? [clip.atlases] : [clip.actors.bride, clip.actors.groom]
+      for (const layer of layers) {
+        expect(layer.length).toBe(Math.ceil(clip.frameCount / clip.perAtlas))
+        for (const name of layer) expect(statSync(dir + name).size, name).toBeGreaterThan(0)
+      }
+      if ('atlases' in clip) {
+        const sizes = clip.atlases.map(name => statSync(dir + name).size)
+        expect(sizes.reduce((sum, bytes) => sum + bytes, manifest.length)).toBeLessThanOrEqual(8 * 1024 ** 2)
+        expect(manifest.length + sizes[0] + sizes[1]).toBeLessThanOrEqual(650 * 1024)
+      }
+    })
   })
-})
+}

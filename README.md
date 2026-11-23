@@ -14,13 +14,14 @@ Nội dung thiệp nằm trong `src/content/wedding.ts`; thông tin mừng cư�
 ## Màn mở thiệp Ivory Garden
 
 Cửa giấy ngọc trai sáng, hoa mẫu đơn nổi và hai dải sáng nhũ vàng. Mở bằng phối cảnh CSS
-để cùng một thiết kế hiển thị trên điện thoại và desktop; nút chọn chế độ nhạc được thu gọn.
+để cùng một thiết kế hiển thị toàn màn hình trên điện thoại, tablet và desktop; giữ đầy đủ viền và hoa.
+Bộ chọn chế độ thiệp đã được bỏ; nút nhạc mở trình phát và bật/tắt nhạc nền.
 Giữ thao tác bỏ qua, mở lại, bàn phím và chế độ giảm chuyển động.
 Xem [thiết kế và kiểm tra màn mở thiệp](docs/opening-ivory-garden.md).
 
 ## Nhạc theo liên kết
 
-Link thường dùng bản nhạc trong `wedding.ts`. Thêm `?music=youtube` (hoặc `&music=youtube` nếu đã có `?v=…`) để dùng `public/audio/youtube-hGu7BVQy5G0.mp3`, bắt đầu và lặp lại từ giây 15. Nút “Chia sẻ thiệp” giữ lựa chọn này khi gửi tiếp. Cả hai bản chỉ tải/phát sau thao tác bật nhạc của khách.
+Link thường dùng bản nhạc trong `wedding.ts`. Các liên kết cũ `?music=bangbangbang` và `?music=bad` vẫn giữ bản nhạc và điệu nhảy tương ứng; `?music=youtube` trở về bản mặc định. Nút “Chia sẻ thiệp” giữ bản nhạc của liên kết. Nhạc chỉ phát sau thao tác bật nhạc của khách.
 
 ## Build và triển khai
 
@@ -83,9 +84,11 @@ Kiểm tra chuyển động theo chương và chân đứng yên trên bản bui
 
 ## Hoa góc và ảnh nền tiêu đề
 
-Trang dùng cành lá watercolor be–olive, nhánh vàng và nền ivory. Bìa/cuối thiệp dùng
-cành lớn; các mục dùng cành nhỏ; album giữ trang trí nhẹ để không tăng chiều dài.
-Ảnh xem trước khi chia sẻ link dùng cùng bộ cành lá.
+Trang dùng cụm mẫu đơn kem ngà có cánh nổi như màn mở đầu, hoa baby và lá olive nhạt.
+Bìa/cuối thiệp dùng cụm lớn, rõ nét; các mục dùng cụm vừa; album gọn hơn và góc ảnh nhỏ.
+Góc trang có luồng hạt nhũ champagne và quầng sáng mềm; nền giấy đã bỏ các vệt vàng cũ.
+Góc ảnh chỉ có hoa lá. Ảnh xem trước khi
+chia sẻ link tiếp tục dùng bộ cành lá cũ. Xem [tài nguyên, prompt và kiểm tra](docs/floral-corners.md).
 
 `src/content/heading-photos.ts` cấu hình ảnh nền sau ba tiêu đề: `thong-tin`, `dia-diem`,
 `mung-cuoi`. Mỗi mục có `image` (ResponsiveImage), `alt`, `focus` (object-position),
@@ -97,7 +100,7 @@ Bỏ một mục khỏi map để tiêu đề đó chỉ hiện chữ. `wedding.
 cấp sẽ thay toàn bộ map mẫu; `{}` tắt hết ảnh tiêu đề. Ảnh lỗi tự ẩn khung, không để
 panel trống. Ảnh mẫu luôn có nhãn, không có caption. Chữ tiêu đề nằm ở dải dưới ảnh, với lớp chuyển ivory để dễ đọc và chừa khuôn mặt ở phía trên. Banner dùng hết chiều ngang nội dung trên mobile, tối đa 640px trên
 desktop, cao tối thiểu 236px/284px. Khi ảnh thiếu hoặc lỗi, chữ tiêu đề vẫn hiển thị.
-Các tiêu đề có chibi cùng cỡ 58px ở góc: lịch, bản đồ, máy ảnh, phong thư và cảm tạ.
+Các tiêu đề có chibi cùng cỡ, co giãn từ 64–86px theo màn hình ở góc: lịch, bản đồ, máy ảnh, phong thư và cảm tạ.
 Tiêu đề không có ảnh vẫn giữ nhân vật; phần lời chúc chỉ có một nhân vật, đổi cử chỉ sau khi gửi.
 
 Lá chỉ đung đưa 0,4°, ảnh hiện dần/thu nhẹ một lần khi vào màn hình. Chuyển động dừng

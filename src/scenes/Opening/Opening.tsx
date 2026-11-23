@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { MusicModePicker, type MusicModeControl } from '../../components/MusicModePicker'
 import { Chibi } from '../../components/chibi/Chibi'
 import { CoupleNames } from '../../components/CoupleNames'
 import { Seal } from '../../components/Seal'
@@ -12,7 +11,7 @@ import { Door } from './Door'
 import { OpeningAtmosphere } from './OpeningAtmosphere'
 import { useDoors3D } from './useDoors3D'
 
-interface OpeningProps extends MusicModeControl {
+interface OpeningProps {
   content: WeddingContent
   /** Cửa đã mở xong (hoặc được bỏ qua): gỡ overlay. */
   onDone: () => void
@@ -32,9 +31,8 @@ const FADE_MS = 420
  * The invitation beneath is already mounted, so light and characters can reveal in one motion.
  * Skip, Escape, reduced motion and the loading fallback always provide an exit.
  */
-export function Opening({ content, onDone, modes, mode, onModeChange }: OpeningProps) {
+export function Opening({ content, onDone }: OpeningProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const modeMenu = useRef<HTMLDetailsElement>(null)
   const [closing, setClosing] = useState(false)
   const [openingEffect, setOpeningEffect] = useState(false)
   const [withMusic, setWithMusic] = useState(() => Boolean(content.music))
@@ -283,16 +281,6 @@ export function Opening({ content, onDone, modes, mode, onModeChange }: OpeningP
             <span className={styles.musicSwitch} aria-hidden="true" />
           </button>
         )}
-        {track && <details ref={modeMenu} className={styles.modeMenu}>
-          <summary>Chế độ thiệp <span aria-hidden="true">⌄</span></summary>
-          <div className={styles.modePopover}><MusicModePicker compact modes={modes} mode={mode} onModeChange={(next) => {
-            onModeChange(next)
-            if (modeMenu.current) {
-              modeMenu.current.open = false
-              modeMenu.current.querySelector('summary')?.focus({ preventScroll: true })
-            }
-          }} /></div>
-        </details>}
       </div>
     </div>
   )

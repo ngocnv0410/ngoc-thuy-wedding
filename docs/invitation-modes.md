@@ -1,25 +1,18 @@
 # Invitation modes
 
-The invitation keeps its existing layout and animations. Its compact mode
-choices are **Nguyên bản** (Forever in Love, the default), **BANG BANG**
-(the existing BIGBANG excerpt), and **BAD** (the supplied ATEEZ recording).
-BANG BANG and BAD pair the music with a dance on the illustrated cover. The original
-mode uses the welcome gesture, and later chapters keep their own gestures in every mode.
-The same radio picker appears before opening and in the floating **Chế độ** panel.
-Keyboard arrow keys work in both places.
+The mode selector has been removed from both the opening and the floating controls.
+The default invitation uses the configured Forever in Love recording and welcome gesture.
+Existing `?music=bangbangbang` and `?music=bad` links still select their soundtrack and cover
+choreography. Old `?music=youtube` links use the default. Later chapters retain their own gestures.
+Sharing preserves these legacy soundtrack parameters without forwarding guest parameters or chapters.
 
-The removed **Nhạc cưới** mode is no longer offered. Old `?music=youtube` links
-open the original mode. Sharing keeps `?music=bangbangbang` or `?music=bad` when selected and
-does not forward guest parameters or the current section.
-
-Changing mode reuses one audio element and preserves playback intent. Music has
-`preload="none"`; native controls mount when the panel is opened. Selecting
-“Mở kèm nhạc” requests metadata only. Actual playback starts in the guest's click
-handler, including on iPhone.
+The floating **Nhạc** button opens the music player; its adjacent toggle enables or pauses audio.
+Music has `preload="none"`; native controls mount when the player opens. Selecting “Mở kèm nhạc”
+requests metadata only. Actual playback starts in the guest's click handler, including on iPhone.
 
 ## Optional online MP3 sources
 
-The opening retains its 3D doors and character gestures. The illustrated cover
+The opening retains its CSS perspective doors and character gestures. The illustrated cover
 loads sprites for the selected dance and follows the audio clock during playback.
 
 Set these build variables (locally in `.env.local`, or as GitHub Actions

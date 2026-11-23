@@ -1,5 +1,5 @@
 .stationery {
-  --join-fade: clamp(32px, 6vw, 56px);
+  --join-fade: clamp(16px, 3vw, 32px);
   position: absolute;
   inset: 0;
   z-index: 0;

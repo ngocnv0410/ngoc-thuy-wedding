@@ -27,6 +27,7 @@ interface MarbleFrameProps {
   seed?: number
   tone?: Tone
   className?: string
+  foil?: boolean
 }
 
 /** Lớp mềm vẽ ở nửa độ phân giải CSS: vân mây, mảng loang vốn đã mờ — phóng lên không thấy khác. */
@@ -42,7 +43,7 @@ const MAX_PIXELS = 4_000_000
  * trình duyệt rảnh (paint.ts): lớp mềm nhiều filter vẽ ở độ phân giải thấp rồi phóng lên, gân và
  * hạt nhũ vẽ nét lên trên. Canvas kéo vừa section.
  */
-export function MarbleFrame({ seed = 5, tone = 'light', className }: MarbleFrameProps) {
+export function MarbleFrame({ seed = 5, tone = 'light', className, foil = true }: MarbleFrameProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const H = useFrameHeight(ref)
 
@@ -55,7 +56,10 @@ export function MarbleFrame({ seed = 5, tone = 'light', className }: MarbleFrame
       if (!cssW) return
       const data = frame(seed, H)
       const density = Math.min(paintDensity(), CRISP_DENSITY, Math.sqrt(MAX_PIXELS / (cssW * cssH)))
-      const [soft, crisp] = await Promise.all([loadSvg(frameSoftSvg(data, seed, H, tone)), loadSvg(frameCrispSvg(data, H, tone))])
+      const [soft, crisp] = await Promise.all([
+        loadSvg(frameSoftSvg(data, seed, H, tone)),
+        foil ? loadSvg(frameCrispSvg(data, H, tone)) : undefined,
+      ])
 
       // Lớp mềm rasterize nhỏ trước (filter nhiễu tính trên ít điểm ảnh), rồi phóng mượt lên.
       const small = document.createElement('canvas')
@@ -69,9 +73,9 @@ export function MarbleFrame({ seed = 5, tone = 'light', className }: MarbleFrame
       if (!ctx) return
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(small, 0, 0, canvas.width, canvas.height)
-      ctx.drawImage(crisp, 0, 0, canvas.width, canvas.height)
+      if (crisp) ctx.drawImage(crisp, 0, 0, canvas.width, canvas.height)
     })
-  }, [seed, H, tone])
+  }, [seed, H, tone, foil])
 
   return (
     <canvas

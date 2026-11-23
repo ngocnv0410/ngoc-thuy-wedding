@@ -99,7 +99,8 @@
 
 .closingStage {
   position: relative;
-  width: min(100%, 360px);
+  container-type: inline-size;
+  width: min(100%, 360px, 56svh);
   aspect-ratio: 360 / 280;
   pointer-events: none;
 }
@@ -126,7 +127,7 @@
 }
 
 .closingCouple > [data-chibi] {
-  --chibi-h: clamp(145px, 45vw, 190px);
+  --chibi-h: 53cqw;
 }
 
 .closingCouple > [data-chibi] + [data-chibi] { margin-left: -10px; }

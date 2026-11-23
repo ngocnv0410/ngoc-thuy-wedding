@@ -102,6 +102,7 @@
   --chibi-h-sm: clamp(88px, 24vw, 112px);
   --chibi-h-md: clamp(120px, 32vw, 168px);
   --chibi-h-lg: clamp(168px, 16vw, 232px);
+  --chibi-h-heading: clamp(64px, 8vw, 86px);
 }
 
 @media (min-width: 640px) {

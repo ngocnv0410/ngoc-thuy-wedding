@@ -40,18 +40,24 @@ export function DanceStage({ dance, layout = 'couple', brideFirst = false, fallb
     const draw = () => {
       raf = 0
       if (disposed || !clip || !active()) return
-      const frame = frameAt(clip, reduced.matches ? 0 : music.currentTime)
-      const rect = frameRect(clip, frame)
+      const current = clip
+      const frame = frameAt(current, reduced.matches ? 0 : music.currentTime)
+      const rect = frameRect(current, frame)
       const who = brideFirst ? ['bride','groom'] as const : ['groom','bride'] as const
-      const next = (rect.atlas + 1) % clip.actors.bride.length
-      desired = new Set(who.flatMap(actor => [clip!.actors[actor][rect.atlas], clip!.actors[actor][next]]))
+      const layers = 'atlases' in current ? [current.atlases] : who.map(actor => current.actors[actor])
+      const next = (rect.atlas + 1) % layers[0].length
+      desired = new Set(layers.flatMap(atlases => [atlases[rect.atlas], atlases[next]]))
       for (const [name, image] of images) if (!desired.has(name)) { image.close(); images.delete(name) }
       for (const name of desired) request(name)
-      const actors = who.map(actor => images.get(clip!.actors[actor][rect.atlas]))
-      if (actors.every(Boolean)) {
+      const bitmaps = layers.map(atlases => images.get(atlases[rect.atlas]))
+      if (bitmaps.every(Boolean)) {
         if (last !== frame) {
           context.clearRect(0,0,element.width,element.height)
-          actors.forEach((image, i) => context.drawImage(image!, rect.x, rect.y, clip!.width, clip!.height, i * 224 - 8, -34, 304, 456))
+          if ('atlases' in current) {
+            context.drawImage(bitmaps[0]!, rect.x, rect.y, current.width, current.height, 0, 0, element.width, element.height)
+          } else {
+            bitmaps.forEach((image, i) => context.drawImage(image!, rect.x, rect.y, current.width, current.height, i * 224 - 8, -34, 304, 456))
+          }
           last = frame
           element.dataset.frame = String(frame)
         }

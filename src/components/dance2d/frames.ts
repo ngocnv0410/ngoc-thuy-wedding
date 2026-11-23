@@ -1,4 +1,4 @@
-export interface SpriteClip {
+interface SpriteTiming {
   fps: number
   duration: number
   frameCount: number
@@ -6,8 +6,10 @@ export interface SpriteClip {
   height: number
   columns: number
   perAtlas: number
-  actors: Record<'bride' | 'groom', string[]>
 }
+export type SpriteClip = SpriteTiming & (
+  { actors: Record<'bride' | 'groom', string[]> } | { atlases: string[] }
+)
 export function frameAt(clip: SpriteClip, seconds: number) {
   return Math.min(clip.frameCount - 1, Math.max(0, Math.floor((Number.isFinite(seconds) ? seconds : 0) * clip.fps)))
 }

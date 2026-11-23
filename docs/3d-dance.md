@@ -1,5 +1,5 @@
 # Dance renderer migration
 
-The dance-only 3D renderer has been replaced with [15 fps transparent sprites](2.5d-dance.md).
-Three.js remains in use for the opening doors. Historical models and extraction
-reports can be recovered from Git history.
+The cover uses [transparent sprites](2.5d-dance.md). BAD is rendered from
+Blender at 24 fps, and BANG BANG uses painted sprites at 15 fps.
+Three.js remains in use for the opening doors.
