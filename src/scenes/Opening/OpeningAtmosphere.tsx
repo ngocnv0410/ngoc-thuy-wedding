@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { compactEffects } from '../../lib/rendering'
 import styles from './OpeningAtmosphere.module.css'
 
 const TAU = Math.PI * 2
@@ -15,9 +16,12 @@ export function OpeningAtmosphere({ opening }: { opening: boolean }) {
     const ctx = canvas?.getContext('2d', { alpha: true })
     if (!canvas || !ctx) return
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const compact = compactEffects()
+    const interval = 1000 / (compact ? 24 : 30)
+    let lastPaint = -Infinity
     let frame = 0, width = 0, height = 0, viewportWidth = 0, viewportHeight = 0, offsetX = 0, offsetY = 0, seed = 52037
     const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
-    const particles = Array.from({ length: 2000 }, (_, i) => ({
+    const particles = Array.from({ length: compact ? 180 : 2000 }, (_, i) => ({
       u: random(), offset: (random() + random() + random() - 1.5), top: i % 2 === 0,
       depth: random(), phase: random() * TAU, speed: 0.6 + random() * 0.8,
       size: 0.4 + Math.pow(random(), 3) * 1.65, glint: i % 89 === 0, near: i % 19 === 0,
@@ -29,11 +33,13 @@ export function OpeningAtmosphere({ opening }: { opening: boolean }) {
     glow.addColorStop(0.35, 'rgba(224,191,123,.2)'); glow.addColorStop(1, 'rgba(224,191,123,0)')
     pen.fillStyle = glow; pen.fillRect(0, 0, 40, 40)
     const resize = () => {
-      viewportWidth = canvas.clientWidth; viewportHeight = canvas.clientHeight
+      const nextWidth = canvas.clientWidth, nextHeight = canvas.clientHeight
+      if (viewportWidth === nextWidth && viewportHeight === nextHeight) return
+      viewportWidth = nextWidth; viewportHeight = nextHeight
       // The complete gate is fitted to both viewport axes; keep its foil accents aligned.
       width = viewportWidth; height = viewportHeight
       offsetX = 0; offsetY = 0
-      const ratio = Math.min(devicePixelRatio || 1, 1.5)
+      const ratio = Math.min(devicePixelRatio || 1, compact ? 1 : 1.5)
       canvas.width = Math.round(viewportWidth * ratio); canvas.height = Math.round(viewportHeight * ratio)
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     }
@@ -56,11 +62,14 @@ export function OpeningAtmosphere({ opening }: { opening: boolean }) {
     const draw = (now: number) => {
       frame = 0
       if (motion.matches || document.hidden) { ctx.clearRect(0, 0, viewportWidth, viewportHeight); return }
+      if (now - lastPaint < interval - 1) { frame = requestAnimationFrame(draw); return }
+      lastPaint = now
       const time = now / 1000
       const elapsed = openingAt.current ? (now - openingAt.current) / 1000 : -1
       const release = elapsed < 0 ? 0 : ease((elapsed - 0.5) / 3.8)
       const fade = 1 - release
       ctx.clearRect(0, 0, viewportWidth, viewportHeight)
+      if (elapsed >= 4.3) return
       ctx.save(); ctx.translate(offsetX, offsetY)
       for (const p of particles) {
         const u = (p.u + time * 0.016 * p.speed) % 1
@@ -100,9 +109,10 @@ export function OpeningAtmosphere({ opening }: { opening: boolean }) {
           const halo = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, radius)
           halo.addColorStop(0, `rgba(255,249,224,${alpha * 0.65})`); halo.addColorStop(1, 'rgba(255,243,210,0)')
           ctx.globalAlpha = 1; ctx.fillStyle = halo; ctx.fillRect(0, 0, width, height)
-          for (let i = 0; i < 100; i++) {
+          const count = compact ? 24 : 100
+          for (let i = 0; i < count; i++) {
             const lane = i % 2 ? -1 : 1
-            const u = (i / 100 + expansion * 0.45) % 1
+            const u = (i / count + expansion * 0.45) % 1
             const x = width / 2 + lane * width * expansion * (0.08 + u * 0.54)
             const y = height / 2 + Math.sin(u * Math.PI * 1.5) * height * expansion * 0.14
             ctx.globalAlpha = alpha * (0.2 + u * 0.65)
@@ -115,9 +125,12 @@ export function OpeningAtmosphere({ opening }: { opening: boolean }) {
       ctx.restore()
       frame = requestAnimationFrame(draw)
     }
-    const resume = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw) }
+    const resume = () => { cancelAnimationFrame(frame); lastPaint = -Infinity; frame = requestAnimationFrame(draw) }
     motion.addEventListener('change', resume); document.addEventListener('visibilitychange', resume); resume()
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); motion.removeEventListener('change', resume); document.removeEventListener('visibilitychange', resume) }
+    return () => {
+      cancelAnimationFrame(frame); observer.disconnect(); motion.removeEventListener('change', resume); document.removeEventListener('visibilitychange', resume)
+      canvas.width = 0; canvas.height = 0; sprite.width = 0; sprite.height = 0
+    }
   }, [])
   return <div className={styles.atmosphere} data-opening-atmosphere data-phase={opening ? 'opening' : 'idle'} aria-hidden="true">
     <canvas ref={canvasRef} className={styles.canvas} />

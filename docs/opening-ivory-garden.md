@@ -14,6 +14,12 @@ Two layered streams of fine foil light follow the botanical corners, with a dens
 
 All devices use the same CSS perspective version for this art direction. The older procedural WebGL door textures remain in the repository but automatic enhancement is disabled for this design so it cannot switch back to the previous artwork.
 
+Touch devices use a smaller ambient budget: 180 particles at up to 24 fps and a 1× canvas,
+released on unmount. The paper extension is a small baked image sampled from the original
+gate, avoiding a magnified full-screen image with a live blur. Chapter paper washes and
+the grain tile are also pre-rendered (`npm run textures`); no tall filtered SVG surfaces
+are created during the guest's first load. Floral corner artwork and its uniform scaling remain the same.
+
 Skip, Escape, replay and reduced motion retain their exits. Keyboard focus stays within the opening until it is dismissed.
 
 ## Validation and capture

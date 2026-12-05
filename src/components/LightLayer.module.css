@@ -18,3 +18,4 @@
 :root:not([data-motion='on']) .light {
   display: none;
 }
+@media (pointer: coarse), (max-width: 767px) { .light { display: none; } }

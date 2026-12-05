@@ -28,9 +28,9 @@
 }
 .gateArtwork::before {
   content: ''; position: absolute; inset: 0;
-  /* Sample only the unprinted paper; extending this layer never stretches a flower. */
-  background: var(--opening-art) 25% 50% / 1000% 1000% no-repeat;
-  filter: blur(12px); opacity: 0.75;
+  /* Small baked paper sample; no giant magnified/blurred floral image surface. */
+  background: url('../../assets/decor/opening-paper.webp') center / cover no-repeat;
+  opacity: 0.75;
 }
 .door[data-door='right'] .gateArtwork { left: -100%; }
 .gateFrame {

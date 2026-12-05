@@ -1,4 +1,5 @@
 import { ScrollTrigger, gsap } from '../lib/gsap'
+import { compactEffects } from '../lib/rendering'
 
 /** Màu nền trang theo tông ánh sáng của từng scene (khớp SceneShell.module.css). */
 const PAGE_BG: Record<string, string> = {
@@ -15,6 +16,8 @@ const PAGE_BG: Record<string, string> = {
  * Gọi trong `gsap.matchMedia()` (chỉ khi không reduced-motion); trả về hàm dọn dẹp.
  */
 export function startLight(): () => void {
+  // Mobile keeps each chapter's static paper tone instead of repainting the viewport while scrolling.
+  if (compactEffects()) return () => {}
   const root = document.documentElement
   const body = document.body
   const triggers: ScrollTrigger[] = []

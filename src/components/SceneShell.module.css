@@ -39,6 +39,11 @@
 :root[data-motion='on'] .scene:not([data-light='candle']) {
   background: none;
 }
+@media (pointer: coarse), (max-width: 767px) {
+  :root[data-motion='on'] .scene:not([data-light='candle']) {
+    background: linear-gradient(to bottom, transparent, var(--scene-bg) var(--surface-fade), var(--scene-bg) calc(100% - var(--surface-fade)), transparent);
+  }
+}
 
 .heading {
   display: grid;

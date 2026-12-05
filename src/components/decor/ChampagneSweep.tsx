@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { makeChampagnePainter } from './champagnePaint'
+import { compactEffects } from '../../lib/rendering'
 import styles from './ChampagneSweep.module.css'
 
 const SWEEP_MS = 4000
@@ -18,6 +19,8 @@ export function ChampagneSweep() {
     if (!context) return
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const compact = compactEffects()
+    const interval = compact ? 1000 / 20 : FRAME_INTERVAL_MS
     const completed = new Set<HTMLElement>()
     let chapter: HTMLElement | undefined
     let frame: number | undefined
@@ -34,14 +37,15 @@ export function ChampagneSweep() {
 
     function resize() {
       const bounds = canvas.getBoundingClientRect()
+      if (width === bounds.width && height === bounds.height) return
       width = bounds.width
       height = bounds.height
       if (!width || !height) return
-      const ratio = Math.min(devicePixelRatio || 1, 1.5)
+      const ratio = Math.min(devicePixelRatio || 1, compact ? 1 : 1.5)
       canvas.width = Math.ceil(width * ratio)
       canvas.height = Math.ceil(height * ratio)
       context!.setTransform(ratio, 0, 0, ratio, 0, 0)
-      paint = makeChampagnePainter(context!, width, height)
+      paint = makeChampagnePainter(context!, width, height, !compact)
     }
 
     function stop() {
@@ -68,7 +72,7 @@ export function ChampagneSweep() {
         schedule(SWEEP_REST_MS)
         return
       }
-      if (now - lastPaint >= FRAME_INTERVAL_MS - 1) {
+      if (now - lastPaint >= interval - 1) {
         paint(Math.max(0, (now - origin) / SWEEP_MS), chapter?.id === 'bia' ? 1 : 0.64)
         lastPaint = now
         painted = true
@@ -82,7 +86,7 @@ export function ChampagneSweep() {
         stop()
         return
       }
-      // A running sweep belongs to the viewport. Scrolling only delays the next sweep.
+      // On touch screens prioritize scrolling; resume the same sweep after settling.
       if (frame !== undefined) return
 
       const now = performance.now()
@@ -117,6 +121,7 @@ export function ChampagneSweep() {
 
     const onScroll = () => {
       lastScroll = performance.now()
+      if (compact && frame !== undefined) stop()
       if (frame === undefined) sync()
     }
     const onResize = () => {
@@ -147,6 +152,7 @@ export function ChampagneSweep() {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', sync)
       motion.removeEventListener('change', onResize)
+      canvas.width = 0; canvas.height = 0
     }
   }, [])
 

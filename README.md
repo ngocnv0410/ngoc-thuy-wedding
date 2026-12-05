@@ -95,7 +95,9 @@ Kiểm tra chuyển động theo chương và chân đứng yên trên bản bui
 
 Trang dùng cụm mẫu đơn kem ngà có cánh nổi như màn mở đầu, hoa baby và lá olive nhạt.
 Bìa/cuối thiệp dùng cụm lớn, rõ nét; các mục dùng cụm vừa; album gọn hơn và góc ảnh nhỏ.
-Dải nhũ champagne lướt qua khung nhìn với quầng sáng mềm và nghỉ 4 giây giữa các lượt. Cuộn trang không ngắt lượt đang chạy.
+Dải nhũ champagne lướt qua khung nhìn với quầng sáng mềm và nghỉ 4 giây giữa các lượt.
+Trên điện thoại, dải sáng tạm dừng khi cuộn và tiếp tục sau khi ngừng cuộn; bỏ blur canvas
+và ánh sáng nền bám theo cuộn để giảm vẽ lại toàn màn hình. Góc hoa giữ tĩnh trên màn hình cảm ứng.
 Góc ảnh chỉ có hoa lá. Ảnh xem trước khi
 chia sẻ link tiếp tục dùng bộ cành lá cũ. Xem [tài nguyên, prompt và kiểm tra](docs/floral-corners.md).
 
@@ -112,8 +114,19 @@ desktop, cao tối thiểu 236px/284px. Khi ảnh thiếu hoặc lỗi, chữ ti
 Các tiêu đề có chibi cùng cỡ, co giãn từ 64–86px theo màn hình ở góc: lịch, bản đồ, máy ảnh, phong thư và cảm tạ.
 Tiêu đề không có ảnh vẫn giữ nhân vật; phần lời chúc chỉ có một nhân vật, đổi cử chỉ sau khi gửi.
 
-Lá chỉ đung đưa 0,4°, ảnh hiện dần/thu nhẹ một lần khi vào màn hình. Chuyển động dừng
+Lá đung đưa 0,4° trên desktop; ảnh hiện dần/thu nhẹ một lần khi vào màn hình. Chuyển động dừng
 khi khuất màn hình hoặc tab ẩn; giảm chuyển động hiển thị tĩnh.
+
+Nền giấy được dựng sẵn thành WebP 320×544 (khoảng 1–2 KB mỗi nền), dùng lại cùng seed và
+tông màu; không tạo SVG nhiễu/filter hoặc canvas theo chiều cao từng mục khi khách mở trang.
+Nền giấy mở đầu dùng một mẫu ảnh nhỏ, thay lớp ảnh phóng 10 lần rồi blur trực tiếp.
+Chạy `npm run textures` để dựng lại từ mã marble và ảnh cánh cửa hiện có.
+Màn mở đầu trên thiết bị cảm ứng dùng 180 hạt sáng ở tối đa 24 fps và canvas mật độ 1×.
+Animation của các mục chỉ được khởi tạo khi gần khung nhìn, sau khi mở thiệp.
+Điều hướng mục lục trên điện thoại dùng cuộn native, không tween vị trí cuộn mỗi khung hình.
+Kiểm tra mở lần đầu với bộ nhớ đệm trống, tải lại, cuộn tới từng mục và phát nhạc BANG BANG
+trên mobile WebKit/Chromium bằng `node scripts/review-mobile-performance.mjs` (Playwright;
+`WEDDING_BASE` mặc định cổng 4174, hỗ trợ `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`, `REVIEW_DIR`).
 Kiểm tra browser với `scripts/review-heading-photos.mjs` (Playwright tùy chọn như các
 script review trên): chạy production preview ở cổng 4178 và dev ở 5173. Có thể đặt
 `WEDDING_BASE`, `WEDDING_DEV_BASE`, `CHROMIUM_PATH`, `REVIEW_DIR` để đổi môi trường.

@@ -63,6 +63,7 @@
   text-align: center;
 }
 .dialog::backdrop { background: rgb(72 49 29 / 0.3); backdrop-filter: blur(4px); }
+@media (pointer: coarse), (max-width: 767px) { .dialog::backdrop { backdrop-filter: none; } }
 .panel {
   position: relative;
   display: grid;

@@ -79,4 +79,9 @@
 @media (max-width: 639px) {
   .petals > span:nth-child(n+11) { display: none; }
 }
+@media (pointer: coarse), (max-width: 767px) {
+  .petals > span:nth-child(n+7) { display: none; }
+  .petals > span[data-depth='near'] { filter: none; }
+  .petals i { animation: none; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) { .petals { display: none; } }

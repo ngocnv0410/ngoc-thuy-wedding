@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react'
 import type * as Runtime from './runtime'
+import { compactEffects } from '../lib/rendering'
 
 export type SceneKey = Runtime.SceneKey
 type RuntimeModule = typeof Runtime
@@ -35,18 +36,39 @@ export function loadMotionWithin(ms: number): Promise<RuntimeModule> {
 export function useSceneMotion(ref: RefObject<HTMLElement | null>, key: SceneKey) {
   useEffect(() => {
     if (!prefersMotion()) return
+    const node = ref.current
+    if (!node) return
     let dispose: (() => void) | undefined
     let cancelled = false
-    loadMotion()
-      .then((runtime) => {
-        if (!cancelled && ref.current) dispose = runtime.mountScene(key, ref.current)
-      })
-      .catch(() => {
-        // Không tải được motion: trang vẫn đầy đủ nội dung, chỉ không có hiệu ứng.
-        delete document.documentElement.dataset.motion
-      })
+    let mounted = false
+    let observer: IntersectionObserver | undefined
+    let opening: MutationObserver | undefined
+    const mount = () => {
+      if (cancelled || mounted) return
+      mounted = true
+      observer?.disconnect(); opening?.disconnect()
+      loadMotion()
+        .then((runtime) => {
+          if (!cancelled) dispose = runtime.mountScene(key, node)
+        })
+        .catch(() => {
+          // Failed decorative motion must leave the content readable.
+          delete document.documentElement.dataset.motion
+        })
+    }
+    if (key === 'hero' || !compactEffects()) mount()
+    else {
+      // Build only nearby timelines on mobile, after the opening unlocks the invitation.
+      let near = false
+      const update = () => { if (near && !node.closest('[inert]')) mount() }
+      observer = new IntersectionObserver(([entry]) => { near = entry.isIntersecting; update() }, { rootMargin: '240px' })
+      opening = new MutationObserver(update)
+      opening.observe(document.documentElement, { attributes: true, attributeFilter: ['data-opening'] })
+      observer.observe(node)
+    }
     return () => {
       cancelled = true
+      observer?.disconnect(); opening?.disconnect()
       dispose?.()
     }
   }, [ref, key])
@@ -70,6 +92,12 @@ export function goToSection(id: string) {
   }
   if (!prefersMotion()) {
     jumpNow()
+    return
+  }
+  if (compactEffects()) {
+    // Native touch scrolling stays on the browser's scrolling path, even if JS is busy.
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    arrive()
     return
   }
   loadMotionWithin(1000)

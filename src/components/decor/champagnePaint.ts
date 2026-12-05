@@ -6,9 +6,9 @@ const cubic = (t: number, a: number, b: number, c: number, d: number) => {
   return a * s ** 3 + 3 * b * s * s * t + 3 * c * s * t * t + d * t ** 3
 }
 
-export function makeChampagnePainter(ctx: CanvasRenderingContext2D, width: number, height: number) {
+export function makeChampagnePainter(ctx: CanvasRenderingContext2D, width: number, height: number, blur = true) {
   const compact = width <= 640
-  const supportsBlur = typeof ctx.filter === 'string'
+  const supportsBlur = blur && typeof ctx.filter === 'string'
   const random = seeded(219)
   const dust = Array.from({ length: compact ? 38 : 86 }, (_, index) => ({
     at: random.next(),

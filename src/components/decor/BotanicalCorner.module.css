@@ -13,3 +13,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sway { animation: none; transform: none; }
 }
+/* Keep large masked paper layers static during touch scrolling. */
+@media (pointer: coarse), (max-width: 767px) {
+  .sway { animation: none; transform: none; }
+}

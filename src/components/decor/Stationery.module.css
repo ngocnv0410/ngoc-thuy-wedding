@@ -14,7 +14,15 @@
   mask-image: linear-gradient(to bottom, transparent, #000 var(--join-fade), #000 calc(100% - var(--join-fade)), transparent);
 }
 
-.stationery[data-tone='light'] > canvas { opacity: 0.2; }
+.stationery[data-tone='light'] > .wash { opacity: 0.2; }
+.wash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  mask-image: linear-gradient(to bottom, transparent, #000 min(96px, 18%), #000 calc(100% - min(96px, 18%)), transparent);
+}
 
 /* Scene ánh nến: mép trên tan dần vào nền trang để chuyển từ ngày sang tối không bị gắt. */
 .stationery[data-tone='dark'] {
