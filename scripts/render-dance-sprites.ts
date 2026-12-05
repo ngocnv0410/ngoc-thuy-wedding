@@ -1,6 +1,8 @@
 /** Offline renderer: image layers and articulated silhouettes, no 3D runtime. */
 import sharp from 'sharp'
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, writeFile, readdir, unlink } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 import { createDanceSampler } from '../src/components/chibi/danceSampler.ts'
 
 const root = new URL('../', import.meta.url)
@@ -34,16 +36,26 @@ for (const [id, file, duration] of [['bang-bang-bang','referenceDance.json',28.4
   const reference = JSON.parse(await readFile(new URL(`src/components/chibi/${file}`, root),'utf8'))
   const sample = createDanceSampler(reference)
   const dir = new URL(`public/dance/${id}/`, root); await mkdir(dir,{recursive:true})
-  const clip = { fps:15, duration, frameCount:Math.ceil(duration*15), width:256,height:384,columns:4,perAtlas:16,actors:{bride:[] as string[],groom:[] as string[]} }
-  for (const who of ['bride','groom'] as const) {
-    for(let start=0;start<clip.frameCount;start+=16) {
-      const cells=[]
-      for(let i=0;i<16 && start+i<clip.frameCount;i++) cells.push({input:await sharp(Buffer.from(figure(sample((start+i)/15),who==='bride'))).png().toBuffer(),left:i%4*256,top:Math.floor(i/4)*384})
-      const name=`${who}-${start/16}.webp`
-      await sharp({create:{width:1024,height:1536,channels:4,background:'#00000000'}}).composite(cells).webp({quality:85,alphaQuality:100}).toFile(new URL(name,dir).pathname)
-      clip.actors[who].push(name)
+  // Bake the existing two-actor composition into one smaller frame. At runtime
+  // only two ~4.7 MiB sheets are decoded, instead of four ~6 MiB actor sheets.
+  const clip = { fps:24, duration, frameCount:Math.ceil(duration*24), width:320,height:240,columns:4,perAtlas:16,atlases:[] as string[] }
+  for(let start=0;start<clip.frameCount;start+=clip.perAtlas) {
+    const cells=[]
+    for(let i=0;i<clip.perAtlas && start+i<clip.frameCount;i++) {
+      const pose = sample((start+i)/clip.fps)
+      const actors = [false, true].map((bride, index) => figure(pose, bride).replace('width="256" height="384"', `x="${index * 224 - 8}" y="-34" width="304" height="456"`)).join('')
+      const pair = `<svg xmlns="http://www.w3.org/2000/svg" width="${clip.width}" height="${clip.height}" viewBox="0 0 512 384">${actors}</svg>`
+      cells.push({input:await sharp(Buffer.from(pair)).png().toBuffer(),left:i%clip.columns*clip.width,top:Math.floor(i/clip.columns)*clip.height})
     }
+    const data = await sharp({create:{width:clip.width*clip.columns,height:clip.height*4,channels:4,background:'#00000000'}}).composite(cells).webp({quality:82,alphaQuality:100}).toBuffer()
+    const name=`couple-${start/clip.perAtlas}-${createHash('sha256').update(data).digest('hex').slice(0,12)}.webp`
+    await writeFile(new URL(name,dir),data)
+    clip.atlases.push(name)
   }
   await writeFile(new URL('manifest.json',dir),JSON.stringify(clip))
-  console.log(`${id}: ${clip.frameCount} frames per actor`)
+  // Remove obsolete generated sheets only after the new manifest is complete.
+  for (const name of await readdir(fileURLToPath(dir))) {
+    if (/^(bride|groom|couple)-.*\.webp$/.test(name) && !clip.atlases.includes(name)) await unlink(new URL(name,dir))
+  }
+  console.log(`${id}: ${clip.frameCount} combined frames at ${clip.fps} fps`)
 }

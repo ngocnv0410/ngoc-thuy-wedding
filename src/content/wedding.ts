@@ -76,7 +76,7 @@ export const wedding: WeddingContent = {
       label: 'Nhà trai',
       name: 'Nguyễn Văn Ngọc',
       address: 'Số 5 - ngách 58/1 đường Đình Xuyên - Phù Đổng - Hà Nội',
-      mapsUrl: 'https://maps.app.goo.gl/SdhAhyZfi9LXfArMA',
+      mapsUrl: 'https://maps.app.goo.gl/Rms87fGGRFKDABsU7',
     },
   ],
 

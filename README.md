@@ -78,6 +78,15 @@ Mỗi chương dùng một cử chỉ riêng: bìa Nguyên bản chào/nắm tay
 cuối thiệp vẫy chào. Chibi giữ nguyên vị trí chân khi diễn các cử chỉ này.
 BANG BANG và BAD có vũ đạo theo nhạc trên bìa. Các chương còn lại giữ cử chỉ riêng.
 
+BANG BANG dùng khung hình ghép đôi 320×240 ở 24 fps. Trình phát giữ hai tấm sprite
+(khoảng 9,4 MiB sau giải mã), tải/giải mã tuần tự và giải phóng ảnh khi ra khỏi khung nhìn.
+Khi mạng chậm hoặc chuyển tấm, giữ hình vừa vẽ thay vì bật lại ảnh đứng; lỗi tải tạm thời
+được thử lại có giới hạn. Safari không giải mã được ImageBitmap sẽ dùng bộ giải mã ảnh.
+Dựng lại tài nguyên bằng `npm run sprites`. Kiểm tra phát hết vòng nhạc, mạng lỗi/chậm,
+tua khi tạm dừng, bộ nhớ và link bản đồ trên mobile WebKit/Chromium bằng
+`node scripts/review-dance-playback.mjs` (cần Playwright; mặc định dev ở cổng 5173,
+có thể đặt `WEDDING_BASE`, `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`).
+
 Kiểm tra chuyển động theo chương và chân đứng yên trên bản build/preview bằng
 `node scripts/review-chapter-motion.mjs` (mặc định preview ở cổng 4174; có thể đặt
 `WEDDING_BASE`). Script cũng kiểm tra liên kết trực tiếp và đổi vũ đạo khi đang phát nhạc.

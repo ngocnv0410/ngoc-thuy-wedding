@@ -1,6 +1,9 @@
 .stage { display: inline-grid; position: relative; width: 100%; aspect-ratio: 4 / 3; pointer-events: none; }
 .canvas, .fallback { grid-area: 1 / 1; width: 100%; height: 100%; }
 .canvas { object-fit: contain; visibility: hidden; }
+/* Isolate changing pixels from the stationery's filters and large painted layers. */
+.stage[data-dance-2d] { isolation: isolate; filter: none; }
+.canvas { contain: layout paint; transform: translateZ(0); }
 .fallback { display: flex; align-items: center; justify-content: center; }
 .stage[data-ready='true'] .canvas { visibility: visible; }
 .stage[data-ready='true'] .fallback { visibility: hidden; }
