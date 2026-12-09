@@ -70,7 +70,7 @@ export function Details({ content }: { content: WeddingContent }) {
 
       <div className={styles.editorialHeading}>
         <p className={styles.eyebrow}>Our special days</p>
-        <h3>Chuyện đôi mình</h3>
+        <h3>Ngày chung đôi</h3>
       </div>
       <ol className={styles.days} data-count={days.length}>
         {days.map((day, index) => (
