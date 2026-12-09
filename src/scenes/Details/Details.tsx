@@ -1,14 +1,13 @@
 import { useRef } from 'react'
 import { ChibiStory } from '../../components/chibi/ChibiStory'
 import { Button } from '../../components/Button'
-import { DateBlock } from '../../components/DateBlock'
+import { ResponsivePicture } from '../../components/ResponsivePicture'
 import { Stationery } from '../../components/decor/Stationery'
 import { Divider } from '../../components/Ornament'
-import { PendingNote } from '../../components/PendingNote'
 import { SceneHeading, SceneShell } from '../../components/SceneShell'
-import type { Person, WeddingContent, WeddingDay, WeddingEvent } from '../../content/types'
+import type { Person, Photo, WeddingContent, WeddingDay, WeddingEvent } from '../../content/types'
 import { buildIcs, googleCalendarUrl, type CalendarEntry } from '../../lib/calendar'
-import { orderedCouple, primaryDay } from '../../lib/format'
+import { orderedCouple, primaryDay, solarParts, weekday, dottedDate, lunarText } from '../../lib/format'
 import styles from './Details.module.css'
 import { loadMotion, prefersMotion, useSceneMotion } from '../../motion/useMotion'
 import { MonthCalendar } from './MonthCalendar'
@@ -32,7 +31,11 @@ export function Details({ content }: { content: WeddingContent }) {
     return [{ event, day, location: locations.find((location) => location.id === event.locationId) }]
   })
   const mainEntry = entries.find((entry) => entry.day.id === main.id)
-  const missingTimes = events.some((event) => !event.time)
+  const portraits = content.gallery.flatMap((group) => group.items.flatMap((item) =>
+    item.role === 'hero-portrait' || item.role === 'pair' ? [{ photo: item, sample: Boolean(group.sample) }] : [],
+  ))
+  const realPortraits = portraits.filter((item) => !item.sample)
+  const editorialPhotos = realPortraits.length ? realPortraits : portraits
 
   return (
     <SceneShell ref={ref} id="thong-tin" light="noon" labelledBy="details-title" className={styles.scene}>
@@ -65,18 +68,23 @@ export function Details({ content }: { content: WeddingContent }) {
 
       <Divider className={styles.divider} />
 
+      <div className={styles.editorialHeading}>
+        <p className={styles.eyebrow}>Our special days</p>
+        <h3>Chuyện đôi mình</h3>
+      </div>
       <ol className={styles.days} data-count={days.length}>
-        {days.map((day) => (
+        {days.map((day, index) => (
           <DayBlock
             key={day.id}
             day={day}
-            primary={day.id === main.id}
+            index={index}
+            portrait={editorialPhotos[index % Math.max(1, editorialPhotos.length)]}
             events={events.filter((event) => event.dayId === day.id)}
             locationName={(id) => locations.find((location) => location.id === id)?.name}
           />
         ))}
       </ol>
-      {missingTimes && <PendingNote>giờ tổ chức, bên tổ chức (nhà gái/nhà trai) và địa điểm của từng lễ.</PendingNote>}
+      <p className={styles.editorialSignoff}>Two days, one forever.</p>
 
       <div className={styles.schedule}>
         <Countdown content={content} />
@@ -120,48 +128,52 @@ function Family({ label, person }: { label: string; person: Person }) {
 
 interface DayBlockProps {
   day: WeddingDay
-  primary: boolean
+  index: number
+  portrait?: { photo: Photo; sample: boolean }
   events: WeddingEvent[]
   locationName: (id?: string) => string | undefined
 }
 
-function DayBlock({ day, primary, events, locationName }: DayBlockProps) {
-  // Chỉ liệt kê sự kiện khi có thêm thông tin ngoài tên lễ (giờ, địa điểm, ghi chú).
+function DayBlock({ day, index, portrait, events, locationName }: DayBlockProps) {
+  const { day: date, month, year } = solarParts(day.solar)
+  const side = events.find((event) => event.side && event.side !== 'both')?.side
   const detailed = events.filter((event) => event.time || event.locationId || event.note || event.title !== day.title)
 
   return (
-    <li className={styles.day} data-primary={primary} data-anim="day">
-      <h3 className={styles.dayTitle} data-anim="day-title">
-        {day.title}
-      </h3>
-      <DateBlock day={day} size="md" />
-      {detailed.length > 0 && (
-        <ul className={styles.events}>
-          {detailed.map((event) => (
-            <li key={event.id} className={styles.event} data-anim="event">
-              {event.time && (
-                <span className={styles.time}>
-                  {event.time}
-                  {event.endTime && ` – ${event.endTime}`}
-                </span>
-              )}
-              <span className={styles.eventBody}>
-                {event.sampleTime && <span className="sample-note">Giờ minh họa — sẽ cập nhật</span>}
-                {event.title !== day.title && <span className={styles.eventTitle}>{event.title}</span>}
-                {event.side && event.side !== 'both' && (
-                  <span className={styles.tag}>{event.side === 'bride' ? 'Nhà gái' : 'Nhà trai'}</span>
-                )}
-                {event.locationId && (
-                  <a className={styles.where} href="#dia-diem">
-                    {locationName(event.locationId)}
-                  </a>
-                )}
-                {event.note && <span className={styles.note}>{event.note}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <li className={styles.day} data-reverse={index % 2 === 1} data-photo={Boolean(portrait)} data-anim="day">
+      {portrait && (
+        <figure className={styles.editorialPhoto} data-anim="ceremony-photo">
+          <ResponsivePicture image={portrait.photo.image} alt={portrait.photo.alt}
+            sizes="(min-width: 900px) 360px, (min-width: 600px) 40vw, 44vw" className={styles.portrait} />
+          {portrait.sample && <figcaption className={styles.photoCaption}>Ảnh minh họa</figcaption>}
+        </figure>
       )}
+      <div className={styles.editorialCopy} data-anim="ceremony-copy">
+        <p className={styles.eyebrow}>{String(index + 1).padStart(2, '0')}{side && (side === 'bride' ? ' / Nhà gái' : ' / Nhà trai')}</p>
+        <h4 className={styles.dayTitle} data-anim="day-title">{day.title}</h4>
+        <div className={styles.editorialDate} data-anim="date-block">
+          <time dateTime={day.solar} aria-label={dottedDate(day.solar)}>
+            <span className={styles.dateNumber}>{String(date).padStart(2, '0')}</span>
+            <span className={styles.dateMonth}>{String(month).padStart(2, '0')} / {year}</span>
+          </time>
+          <p className={styles.weekday}>{weekday(day.solar)}</p>
+          <p className={styles.lunar}>{lunarText(day.lunar)}</p>
+        </div>
+        {detailed.length > 0 && (
+          <ul className={styles.events}>
+            {detailed.map((event) => (
+              <li key={event.id} className={styles.event} data-anim="event">
+                {event.time && <span>{event.time}{event.endTime && ` – ${event.endTime}`}</span>}
+                {event.sampleTime && <span className="sample-note">Giờ minh họa — sẽ cập nhật</span>}
+                {event.title !== day.title && <span>{event.title}</span>}
+                {event.locationId && <a className={styles.where} href={`#location-${event.locationId}`}
+                  aria-label={`Địa điểm tổ chức: ${locationName(event.locationId) ?? day.title}`}>Địa điểm tổ chức <span aria-hidden="true">↗</span></a>}
+                {event.note && <span className={styles.note}>{event.note}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </li>
   )
 }
