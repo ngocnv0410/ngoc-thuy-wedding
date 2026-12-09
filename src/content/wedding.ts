@@ -5,7 +5,7 @@ import type { Side, WeddingContent } from './types'
 
 /**
  * NỘI DUNG THIỆP — nguồn thông tin lễ cưới của toàn bộ trang.
- * Giờ mẫu được đánh dấu sampleTime; không xem là giờ tổ chức đã chốt.
+ * Hai lễ chỉ công bố ngày, không công bố giờ tổ chức.
  *
  * Quy ước:
  * - Mục ghi "ĐỀ XUẤT" là lời văn Claude đề xuất — cô dâu chú rể đã duyệt ngày 22/10/2026.
@@ -39,14 +39,14 @@ export const wedding: WeddingContent = {
     {
       id: 'an-hoi',
       title: 'Lễ ăn hỏi',
-      solar: '2026-12-26',
-      lunar: { day: 18, month: 11, year: 2026, yearName: 'Bính Ngọ' },
+      solar: '2026-12-27',
+      lunar: { day: 19, month: 11, year: 2026, yearName: 'Bính Ngọ' },
     },
     {
       id: 'don-dau',
       title: 'Lễ đón dâu',
-      solar: '2026-12-27',
-      lunar: { day: 19, month: 11, year: 2026, yearName: 'Bính Ngọ' },
+      solar: '2026-12-28',
+      lunar: { day: 20, month: 11, year: 2026, yearName: 'Bính Ngọ' },
       primary: true,
     },
   ],
@@ -54,10 +54,10 @@ export const wedding: WeddingContent = {
   // ĐỀ XUẤT
   invitation: 'Trân trọng kính mời quý khách đến chung vui cùng gia đình chúng tôi trong ngày trọng đại của hai con.',
 
-  // Giờ minh họa để duyệt bố cục; thay và bỏ sampleTime khi chốt lịch.
+  // Không công bố giờ; lịch xuất dưới dạng sự kiện cả ngày.
   events: [
-    { id: 'an-hoi', title: 'Lễ ăn hỏi', dayId: 'an-hoi', time: '09:00', endTime: '11:00', side: 'bride', locationId: 'nha-gai', sampleTime: true },
-    { id: 'don-dau', title: 'Lễ đón dâu', dayId: 'don-dau', time: '09:00', endTime: '11:00', side: 'groom', locationId: 'nha-trai', sampleTime: true },
+    { id: 'an-hoi', title: 'Lễ ăn hỏi', dayId: 'an-hoi', side: 'bride', locationId: 'nha-gai' },
+    { id: 'don-dau', title: 'Lễ đón dâu', dayId: 'don-dau', side: 'groom', locationId: 'nha-trai' },
   ],
 
   // Địa chỉ ghi đúng như cô dâu chú rể cung cấp; nút "Chỉ đường" mở link Google Maps kèm theo.
