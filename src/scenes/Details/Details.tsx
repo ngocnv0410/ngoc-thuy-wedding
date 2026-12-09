@@ -147,7 +147,7 @@ function DayBlock({ day, primary, events, locationName }: DayBlockProps) {
               )}
               <span className={styles.eventBody}>
                 {event.sampleTime && <span className="sample-note">Giờ minh họa — sẽ cập nhật</span>}
-                <span className={styles.eventTitle}>{event.title}</span>
+                {event.title !== day.title && <span className={styles.eventTitle}>{event.title}</span>}
                 {event.side && event.side !== 'both' && (
                   <span className={styles.tag}>{event.side === 'bride' ? 'Nhà gái' : 'Nhà trai'}</span>
                 )}
