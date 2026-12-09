@@ -25,11 +25,15 @@ export function detailsMotion(root: HTMLElement) {
 
   for (const day of all(root, 'day')) {
     const tl = gsap.timeline({ defaults: { ease: 'paper' }, scrollTrigger: { trigger: day, start: 'top 80%', once: true } })
-    // Tên lễ viết tay: lộ dần từ trái sang như nét bút.
+    const direction = day.getAttribute('data-reverse') === 'true' ? 1 : -1
+    const photo = one(day, 'ceremony-photo')
+    if (photo) tl.from(photo, { autoAlpha: 0, x: direction * 18, duration: DUR.lg, clearProps: 'transform' }, 0)
+    // Editorial title reveal, followed by the date and venue.
     tl.fromTo(
       all(day, 'day-title'),
       { clipPath: 'inset(-30% 100% -30% -10%)' },
-      { clipPath: 'inset(-30% -10% -30% -10%)', duration: 1.1, ease: 'power2.inOut', clearProps: 'clipPath' },
+      { clipPath: 'inset(-30% -10% -30% -10%)', duration: 0.85, ease: 'power2.inOut', clearProps: 'clipPath' },
+      0.1,
     )
       .from(all(day, 'date-block'), { autoAlpha: 0, y: 18, duration: DUR.lg, clearProps: 'transform' }, 0.5)
       .from(all(day, 'event'), { autoAlpha: 0, y: 12, duration: DUR.md, stagger: 0.1, clearProps: 'transform' }, 0.9)
