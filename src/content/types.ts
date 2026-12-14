@@ -129,9 +129,14 @@ export interface Cover {
   focus?: string
 }
 
-export interface Photo {
+export interface FramedPhoto {
   image: ResponsiveImage
   alt: string
+  /** Vị trí khuôn mặt khi ảnh được đặt trong khung bằng object-fit: cover. */
+  focus?: string
+}
+
+export interface Photo extends FramedPhoto {
   role: Exclude<PhotoRole, 'quote'>
   caption?: string
 }
@@ -174,11 +179,7 @@ export interface Music {
   licenseUrl?: string
 }
 
-export interface HeadingPhotoContent {
-  image: ResponsiveImage
-  alt: string
-  /** Crop around the couple rather than the center of a portrait photograph. */
-  focus?: string
+export interface HeadingPhotoContent extends FramedPhoto {
   sample?: boolean
   style?: 'double' | 'soft' | 'letter'
 }
@@ -187,8 +188,11 @@ export type HeadingPhotoSection = 'thong-tin' | 'dia-diem' | 'mung-cuoi'
 
 export interface WeddingContent {
   headingPhotos?: Partial<Record<HeadingPhotoSection, HeadingPhotoContent>>
+  /** Ảnh lịch trình theo id ngày lễ, độc lập với thứ tự album. */
+  ceremonyPhotos?: Partial<Record<string, FramedPhoto>>
   couple: Couple
-  cover?: Cover
+  openingPhoto?: FramedPhoto
+  cover?: Cover | FramedPhoto
   days: WeddingDay[]
   invitation?: string
   events: WeddingEvent[]

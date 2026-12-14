@@ -35,7 +35,7 @@ try {
       await container.screenshot({ path: `${directory}/${id}-${width}.png` })
     }
     assert.equal(await page.locator('#loi-chuc [data-story]').count(), 1, 'guestbook actor is not duplicated')
-    assert.equal(await page.locator('#album [data-photo-index]').count(), 6)
+    assert.equal(await page.locator('#album [data-photo-index]').count(), 24)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.deepEqual(errors, [])
     console.log(`${width}px: all five headings have matching corner characters, no title overlap/duplicates/overflow`)

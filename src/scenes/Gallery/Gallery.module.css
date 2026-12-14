@@ -32,12 +32,12 @@
 .frame:focus-visible { outline: 2px solid var(--color-gold-deep); outline-offset: 3px; }
 .frame picture { display: block; width: 100%; height: 100%; }
 .photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
-@media (min-width: 600px) {
-  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 }
 @media (min-width: 1024px) {
   .scene { padding-block: 56px; }
 
   .album { padding: 16px; }
-  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .grid { gap: 12px; }
 }

@@ -82,6 +82,19 @@
 .sealHalf svg { width: 100%; height: 100%; }
 .sealHalf[data-half='left'] { clip-path: inset(-10% 50% -10% -10%); }
 .sealHalf[data-half='right'] { clip-path: inset(-10% -10% -10% 50%); }
+.medallion {
+  position: absolute;
+  inset: 0;
+  padding: clamp(4px, 0.75dvh, 8px);
+  border: 1px solid #b7965e;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffdf2, #f5e5cb 65%, #fff9ed);
+  box-shadow: inset 0 0 0 2px #fffaf0, inset 0 0 0 3px rgb(183 150 94 / 0.42);
+}
+.medallion picture, .medallion img { width: 100%; height: 100%; border-radius: 50%; }
+.medallion picture { outline: 1px solid #c5a674; }
+.medallion img { object-fit: cover; }
+.medallion ~ .sealHalf { inset: 83% 38% -7%; }
 .greeting { position: absolute; z-index: 3; top: 25%; left: 16px; right: 16px; display: grid; justify-items: center; gap: 8px; text-align: center; pointer-events: none; }
 .inviteLabel { font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.23em; text-transform: uppercase; color: #806c4f; }
 .openingNames[data-size='section'] { font-size: min(clamp(42px, 12vw, 90px), 11svh); flex-wrap: nowrap; gap: 0; white-space: nowrap; }
@@ -126,5 +139,15 @@
   .openButton { grid-column: 1 / -1; justify-self: center; min-height: 44px; }
   .musicChoice { width: 100%; min-height: 36px; }
   .hosts { bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+/* Giữ lời mời và nút mở cách đều viền ảnh, kể cả khi xoay ngang màn hình. */
+.overlay[data-portrait='true'] { --seal-size: min(57vw, 27dvh, 310px); }
+.overlay[data-portrait='true'] .greeting {
+  top: auto;
+  bottom: calc(50% + var(--seal-size) / 2 + clamp(16px, 3dvh, 36px));
+}
+.overlay[data-portrait='true'] .actions {
+  top: calc(50% + var(--seal-size) * 0.62 + clamp(16px, 3dvh, 36px));
+  bottom: auto;
 }
 @media (prefers-reduced-motion: reduce) { .openButton, .openButton::after, .musicSwitch, .musicSwitch::after { transition: none; } }

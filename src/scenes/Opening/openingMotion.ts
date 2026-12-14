@@ -121,6 +121,8 @@ export function openDoors(root: HTMLElement, { onReveal, onDone }: OpenCallbacks
   tl.set(root, { backgroundColor: 'transparent' }, 0)
 
   if (seal) tl.to(seal, { scale: 0.92, duration: 0.15, ease: 'power2.in' }, 0)
+  const medallion = one(root, anim('medallion'))
+  if (medallion) tl.to(medallion, { autoAlpha: 0, scale: 0.9, duration: 0.55 }, 0.15)
   tl.to(all(root, anim('seal-left')), { x: -22, y: -6, rotate: -18, autoAlpha: 0, duration: 0.6 }, 0.15).to(
     all(root, anim('seal-right')),
     { x: 22, y: -6, rotate: 18, autoAlpha: 0, duration: 0.6 },

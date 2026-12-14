@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { ChibiCouple } from '../../components/chibi/Chibi'
 import { ChibiStory } from '../../components/chibi/ChibiStory'
 import { DanceStage } from '../../components/dance2d/DanceStage'
@@ -19,16 +19,14 @@ interface HeroProps {
   onReplay?: () => void
 }
 
-/**
- * Scene 1 — Bìa. Có ảnh bìa: full-bleed fine-art + chữ phủ.
- * Chưa có ảnh: bìa thiệp in theo mẫu tham khảo — nền ivory loang cẩm thạch gân vàng, hoa baby
- * khô ở hai góc, tên viết tay nhũ vàng, cành nguyệt quế, khối ngày kẹp chỉ vàng.
- */
+/** Ảnh chân dung nằm trong vòm thiệp. Bộ ảnh có bản ngang dùng bìa tràn viền. */
 export function Hero({ content, onReplay }: HeroProps) {
   const ref = useRef<HTMLElement>(null)
+  const [photoFailed, setPhotoFailed] = useState(false)
   useSceneMotion(ref, 'hero')
 
   const { couple, cover } = content
+  const fullBleed = cover && 'landscape' in cover
   const [first, second] = orderedCouple(couple)
   const day = primaryDay(content.days)
   const { day: date, month, year } = solarParts(day.solar)
@@ -39,7 +37,7 @@ export function Hero({ content, onReplay }: HeroProps) {
     </p>
   )
   const names = (
-    <CoupleNames as="h1" id="hero-title" tabIndex={-1} first={first.givenName} second={second.givenName} size="hero" layout={cover ? 'stacked' : 'inline'} className={styles.names} />
+    <CoupleNames as="h1" id="hero-title" tabIndex={-1} first={first.givenName} second={second.givenName} size="hero" layout={fullBleed ? 'stacked' : 'inline'} className={styles.names} />
   )
   const tagline = couple.tagline && (
     <p className={styles.tagline} data-anim="meta">
@@ -54,7 +52,7 @@ export function Hero({ content, onReplay }: HeroProps) {
     </nav>
   )
 
-  if (cover) {
+  if (fullBleed) {
     return (
       <section ref={ref} id="bia" className={styles.photoHero} aria-labelledby="hero-title" data-light="morning">
         <div className={styles.media} data-anim="media">
@@ -92,15 +90,27 @@ export function Hero({ content, onReplay }: HeroProps) {
 
       <Petals />
       <div className={styles.composition}>
-        <div className={styles.portrait} data-anim="portrait" aria-hidden="true">
-          <span className={styles.arch} />
+        <div className={styles.portrait} data-anim="portrait" data-framed={Boolean(cover && !photoFailed)}>
+          <div className={styles.arch} onError={() => setPhotoFailed(true)}>
+            {cover && !photoFailed && (
+              <ResponsivePicture
+                image={cover.image}
+                alt={cover.alt}
+                sizes="(min-width: 900px) min(32vw, 390px), min(54vw, 220px)"
+                priority
+                className={styles.photo}
+                style={{ objectPosition: cover.focus }}
+                data-anim="photo"
+              />
+            )}
+          </div>
           {content.music?.dance ? (
             <DanceStage key={content.music.dance} dance={content.music.dance} className={styles.illustration}
               fallback={<ChibiCouple pose="stand" lean size="lg" />} />
           ) : (
             <ChibiStory kind="welcome" size="lg" className={styles.illustration} />
           )}
-          <span className={styles.portraitDate}>{year} <span>✦</span> {date}.{month}</span>
+          <span className={styles.portraitDate} aria-hidden="true">{year} <span>✦</span> {date}.{month}</span>
         </div>
         <div className={styles.frame} data-anim="frame">
           {masthead}

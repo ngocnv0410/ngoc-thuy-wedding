@@ -21,11 +21,29 @@ for(const width of [320,390,768,1440]) {
   assert(metrics.titleTop>=metrics.top+metrics.height*0.55,`${id}: title stays in lower band, away from faces`)
   assert(metrics.width<=640)
   assert(metrics.height<=310)
-  assert.equal(await photo.getByText('Ảnh mẫu',{exact:true}).count(),1)
+  assert.equal(await photo.getByText('Ảnh mẫu',{exact:true}).count(),0)
   await p.screenshot({path:`${directory}/${id}-${width}.png`})
  }
  assert.equal(await p.locator('#album [data-heading-photo], #loi-chuc [data-heading-photo]').count(),0)
- assert.equal(await p.locator('#album [data-photo-index]').count(),6)
+ const ceremonies=p.locator('#thong-tin [data-anim="ceremony-photo"]')
+ assert.equal(await ceremonies.count(),2)
+ assert.equal(await ceremonies.locator('figcaption').count(),0)
+ await ceremonies.first().scrollIntoViewIfNeeded()
+ const daySources=await ceremonies.locator('img').evaluateAll(images=>Promise.all(images.map(async image=>{
+  await image.decode()
+  return image.src
+ })))
+ const album=p.locator('#album')
+ assert.equal(await album.getByText('Ảnh minh họa mẫu',{exact:true}).count(),0)
+ const thumbnails=album.locator('[data-photo-index] img')
+ assert.equal(await thumbnails.count(),24)
+ await thumbnails.first().scrollIntoViewIfNeeded()
+ const sources=await thumbnails.evaluateAll(images=>Promise.all(images.map(async image=>{
+  await image.decode()
+  return image.src
+ })))
+ assert.equal(new Set(sources).size,24,'all 24 wedding photos load and are distinct')
+ assert.equal(new Set([...daySources,...sources]).size,26,'the two ceremonies have their own portraits')
  assert(!/09:00|Giờ minh họa/.test(await p.locator('#dia-diem').innerText()))
  const botanical=p.locator('[data-corner] img').first()
  await botanical.scrollIntoViewIfNeeded();await p.waitForFunction(()=>[...document.querySelectorAll('[data-corner] img')].filter(i=>i.complete).every(i=>i.naturalWidth>0))
@@ -35,15 +53,15 @@ for(const width of [320,390,768,1440]) {
  assert.equal(await p.locator('[data-heading-photo] img[data-anim="heading-image"]').first().evaluate(e=>getComputedStyle(e).animationName),'none')
  await p.screenshot({path:`${directory}/full-${width}.png`,fullPage:true})
  assert.deepEqual(errors,[])
- console.log(`${width}px: 3 photo-backed headings, overlay title placement, small album, no venue times, no overflow/errors OK`)
+ console.log(`${width}px: 3 photo-backed headings, overlay title placement, 24 album photos, 2 ceremony portraits, no venue times, no overflow/errors OK`)
  await p.close()
 }
 // Browser-only fixtures exercise omitted, broken, and real-photo configurations; no Firebase writes.
 for(const mode of ['omitted','broken','replacement']) {
  const p=await b.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'})
  const errors=[];p.on('pageerror',e=>errors.push(e.message))
- const config=mode==='omitted'?'{}':mode==='broken'?`{'thong-tin':{image:{sources:{},img:{src:'/missing-heading-photo.webp',w:640,h:960}},alt:'Missing test photo'}}`:`{'thong-tin':{...sampleHeadingPhotos['thong-tin'],sample:false,focus:'50% 30%'}}`
- await p.route('**/src/content/page-content.ts*',r=>r.fulfill({contentType:'application/javascript',body:`import { wedding as saved } from '/src/content/wedding.ts';import { sampleGallery } from '/src/content/sample-gallery.ts';import { sampleHeadingPhotos } from '/src/content/heading-photos.ts';export const wedding={...saved,gallery:sampleGallery,headingPhotos:${config}};`}))
+ const config=mode==='omitted'?'{}':mode==='broken'?`{'thong-tin':{image:{sources:{},img:{src:'/missing-heading-photo.webp',w:640,h:960}},alt:'Missing test photo'}}`:`{'thong-tin':{...headingPhotos['thong-tin'],focus:'50% 30%'}}`
+ await p.route('**/src/content/page-content.ts*',r=>r.fulfill({contentType:'application/javascript',body:`import { wedding as saved } from '/src/content/wedding.ts';import { gallery } from '/src/content/gallery.ts';import { headingPhotos } from '/src/content/heading-photos.ts';export const wedding={...saved,gallery,headingPhotos:${config}};`}))
  await p.goto(`${devBase}#thong-tin`,{waitUntil:'networkidle'})
  await p.locator('#thong-tin').scrollIntoViewIfNeeded();await p.waitForTimeout(500)
  if(mode==='omitted'||mode==='broken') assert.equal(await p.locator('[data-heading-photo]').count(),0)

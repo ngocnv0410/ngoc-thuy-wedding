@@ -54,7 +54,13 @@ export function Gallery({ content }: { content: WeddingContent }) {
                   aria-label={`Xem ảnh lớn: ${photo.alt}`}
                   onClick={() => open(index)}
                 >
-                  <ResponsivePicture image={photo.image} alt={photo.alt} sizes="(min-width: 1120px) 150px, (min-width: 1024px) 14vw, (min-width: 600px) 21vw, 28vw" className={styles.photo} />
+                  <ResponsivePicture
+                    image={photo.image}
+                    alt={photo.alt}
+                    sizes="(min-width: 1120px) 158px, (min-width: 768px) 14vw, 29vw"
+                    className={styles.photo}
+                    style={{ objectPosition: photo.focus }}
+                  />
                 </button>
               </li>
             ))}

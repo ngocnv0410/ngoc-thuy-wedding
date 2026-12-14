@@ -80,7 +80,7 @@ export const wedding: WeddingContent = {
     },
   ],
 
-  // Chờ ảnh.
+  // Album ảnh được nạp qua Vite ở page-content.ts.
   gallery: [],
 
   music: {

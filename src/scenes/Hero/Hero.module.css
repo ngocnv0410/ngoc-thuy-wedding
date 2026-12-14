@@ -60,7 +60,7 @@
   }
 }
 
-/* ── Bìa thiệp in (chưa có ảnh) ────────────────────────── */
+/* ── Bìa thiệp in ─────────────────────────────────────── */
 .stationery {
   position: relative;
   min-height: 100svh;
@@ -141,6 +141,16 @@
   border-radius: inherit;
 }
 
+.arch picture {
+  position: absolute;
+  inset: clamp(5px, 2cqw, 8px);
+  border-radius: inherit;
+  overflow: hidden;
+  outline: 1px solid rgb(168 130 63 / 0.4);
+}
+
+.arch .photo { transform-origin: 50% 35%; }
+
 .illustration {
   position: absolute;
   z-index: 1;
@@ -158,6 +168,7 @@
 .portraitDate {
   position: absolute;
   bottom: -24px;
+  white-space: nowrap;
   font-size: 9px;
   letter-spacing: 0.26em;
   color: var(--color-mocha);
@@ -286,10 +297,23 @@
 
 .illustration[data-story='welcome'] [data-chibi] { --chibi-h: 82cqw; }
 
+/* Chừa phần trên của ảnh cho hai khuôn mặt và giữ chibi ở chân vòm. */
+.portrait[data-framed='true'] .illustration {
+  position: absolute;
+  left: auto;
+  right: -14%;
+  bottom: -4%;
+  width: 42%;
+  height: 32%;
+  padding: 0;
+}
+.portrait[data-framed='true'] .illustration [data-chibi] { --chibi-h: 34cqw; }
+.portrait[data-framed='true'] [data-dance-2d] { width: 66%; height: auto; right: -19%; }
+
 /* Short viewports keep the portrait in proportion to the available height. */
 @media (max-width: 899px) and (max-height: 700px) {
   .stationery { padding-block: 64px 88px; }
-  .portrait { width: min(44vw, 170px, 24svh); }
+  .portrait { width: clamp(136px, 24svh, 170px); }
   .composition { gap: 28px; }
   .frame { gap: 4px; }
   .stationery .tagline { margin-top: 4px; font-size: 17px; }
@@ -298,8 +322,12 @@
   .cue { bottom: 16px; }
   .cueLine { height: 24px; }
 }
-@media (min-width: 600px) and (max-width: 899px) and (max-height: 500px) {
+@media (min-width: 520px) and (max-width: 899px) and (max-height: 500px) {
   .composition { grid-template-columns: 0.7fr 1.3fr; align-items: center; gap: 24px; }
-  .portrait { width: min(24vw, 160px, 48svh); }
-  .names[data-size='hero'] { font-size: 64px; }
+  .portrait { width: min(24vw, 160px, 48svh); align-self: start; margin-top: 13svh; }
+  .names[data-size='hero'] { font-size: min(10vw, 64px); }
+}
+@media (max-width: 599px) {
+  .stationery .replay { left: 8px; right: auto; font-size: 10px; }
+  .stationery .cue { text-shadow: 0 0 4px var(--color-ivory), 0 1px 2px var(--color-ivory); }
 }

@@ -15,6 +15,8 @@ Nội dung thiệp nằm trong `src/content/wedding.ts`; thông tin mừng cư�
 
 Cửa giấy ngọc trai sáng, hoa mẫu đơn nổi và hai dải sáng nhũ vàng. Mở bằng phối cảnh CSS
 để cùng một thiết kế hiển thị toàn màn hình trên điện thoại, tablet và desktop; giữ đầy đủ viền và hoa.
+Ảnh chân dung của Ngọc và Thủy nằm phía trên dấu sáp. Sau khi mở cửa, khách thấy ảnh
+cưới trong khung vòm trên bìa cùng hai nhân vật chibi.
 Bộ chọn chế độ thiệp đã được bỏ; nút nhạc mở trình phát và bật/tắt nhạc nền.
 Giữ thao tác bỏ qua, mở lại, bàn phím và chế độ giảm chuyển động.
 Xem [thiết kế và kiểm tra màn mở thiệp](docs/opening-ivory-garden.md).
@@ -46,7 +48,7 @@ Workflow chạy `node scripts/check-secrets.mjs` để chặn Google API key ghi
 npm run test:rules
 ```
 
-## Chibi và nội dung minh họa tạm
+## Chibi và ảnh cưới
 
 Các block dùng `ChibiStory` với động tác theo nội dung, dùng chung bộ chibi đã duyệt.
 Vòng lặp chỉ chạy khi cảnh trong khung nhìn, cửa mở đầu đã đóng và tab đang hiển thị;
@@ -56,16 +58,17 @@ Hai sự kiện trong `src/content/wedding.ts` đang dùng giờ **minh họa** 
 Khi chốt lịch, thay giờ rồi bỏ `sampleTime`; nhãn mẫu trên thiệp và lịch xuất sẽ tự bỏ.
 Giữ nguyên ngày cưới và địa điểm thật.
 
-Album mẫu nằm ở `src/content/sample-gallery.ts`, gồm sáu hình minh họa.
-Các nhóm trong dữ liệu được gộp thành một lưới ảnh liên tục, không hiển thị chương,
-trích dẫn hoặc cảnh chibi riêng. Ảnh vuông nhỏ xếp 3 cột trên mobile, 4 cột trên tablet và 6 cột trên desktop; bấm ảnh để mở lớn.
-Không hiển thị mô tả/chú thích ảnh, kể cả trong lightbox.
-`src/content/page-content.ts` chỉ dùng album mẫu khi `wedding.gallery` trống; thêm album
-thật sẽ thay toàn bộ album mẫu. Đặt `sample: true` trên nhóm dữ liệu nào còn dùng ảnh mẫu.
-Ảnh được tối ưu AVIF/WebP qua vite-imagetools, không lấy ảnh từ dịch vụ bên ngoài.
-Có thể dựng lại sáu bố cục minh họa từ các lớp chibi đã duyệt bằng
-`node scripts/generate-sample-gallery.mjs`. File `wedding.ts` vẫn đọc được bằng Node
-cho các script QR và ảnh chia sẻ. Không thêm dữ liệu mẫu vào Firestore.
+Album gồm 24 ảnh cưới theo thứ tự trong `src/content/gallery.ts`. Ảnh thu nhỏ hình vuông
+xếp thành 3 cột trên màn hình dưới 768px và 6 cột từ 768px trở lên.
+Bấm vào ảnh để xem trọn khung hình trong PhotoSwipe. Album và trình xem ảnh đều ẩn chú thích.
+Lễ ăn hỏi và lễ đón dâu mỗi lễ có một ảnh riêng, khác với 24 ảnh trong album.
+
+Ảnh lưu tại `src/assets/photos/DSC_*.webp`. Vite dùng `vite-imagetools` để tạo các kích cỡ
+AVIF và WebP phù hợp với màn hình. `src/content/page-content.ts` ghép ảnh với nội dung thiệp
+cho trình duyệt. Giữ `gallery: []` trong `wedding.ts` để các script Node tạo mã QR và ảnh
+chia sẻ đọc được dữ liệu mà không cần xử lý import ảnh.
+Mục `ceremonyPhotos` trong `page-content.ts` gắn ảnh theo từng ngày lễ. Đổi thứ tự
+album vẫn giữ đúng ảnh áo dài cho lễ ăn hỏi và ảnh váy cưới cho lễ đón dâu.
 
 Kiểm tra regression chibi phần lời chúc (chưa gửi, đã gửi, gửi mới, lỗi kết nối):
 chạy dev với `VITE_FIREBASE_API_KEY=local-visual-fixture npm run dev`, sau đó chạy
@@ -101,16 +104,12 @@ và ánh sáng nền bám theo cuộn để giảm vẽ lại toàn màn hình. 
 Góc ảnh chỉ có hoa lá. Ảnh xem trước khi
 chia sẻ link tiếp tục dùng bộ cành lá cũ. Xem [tài nguyên, prompt và kiểm tra](docs/floral-corners.md).
 
-`src/content/heading-photos.ts` cấu hình ảnh nền sau ba tiêu đề: `thong-tin`, `dia-diem`,
-`mung-cuoi`. Mỗi mục có `image` (ResponsiveImage), `alt`, `focus` (object-position),
-`sample` và `style` giữ tương thích cấu hình cũ; các ảnh dùng chung ảnh ngang cạnh thẳng. Thay import ảnh ở file này
-bằng ảnh cưới thật, đặt `sample: false` và chỉnh `focus` để không cắt khuôn mặt.
-Không import ảnh vào `wedding.ts` vì các script Node vẫn đọc file đó khi build.
-
-Bỏ một mục khỏi map để tiêu đề đó chỉ hiện chữ. `wedding.headingPhotos` nếu được cung
-cấp sẽ thay toàn bộ map mẫu; `{}` tắt hết ảnh tiêu đề. Ảnh lỗi tự ẩn khung, không để
-panel trống. Ảnh mẫu luôn có nhãn, không có caption. Chữ tiêu đề nằm ở dải dưới ảnh, với lớp chuyển ivory để dễ đọc và chừa khuôn mặt ở phía trên. Banner dùng hết chiều ngang nội dung trên mobile, tối đa 640px trên
-desktop, cao tối thiểu 236px/284px. Khi ảnh thiếu hoặc lỗi, chữ tiêu đề vẫn hiển thị.
+`src/content/heading-photos.ts` cấu hình ba ảnh cưới cho các mục `thong-tin`, `dia-diem`
+và `mung-cuoi`. Khi đổi ảnh, cập nhật `image`, mô tả `alt` và chỉnh `focus` (CSS
+`object-position`) để khuôn mặt nằm phía trên dải chữ. Dải dưới ảnh chuyển dần sang
+màu ngà để tiêu đề dễ đọc. Khung ảnh rộng bằng phần nội dung trên điện thoại, tối đa
+640px trên máy tính, cao tối thiểu 236px hoặc 284px tùy màn hình. Khi thiếu ảnh hoặc
+ảnh không tải được, tiêu đề và nhân vật vẫn hiển thị.
 Các tiêu đề có chibi cùng cỡ, co giãn từ 64–86px theo màn hình ở góc: lịch, bản đồ, máy ảnh, phong thư và cảm tạ.
 Tiêu đề không có ảnh vẫn giữ nhân vật; phần lời chúc chỉ có một nhân vật, đổi cử chỉ sau khi gửi.
 

@@ -5,7 +5,7 @@ import { ResponsivePicture } from '../../components/ResponsivePicture'
 import { Stationery } from '../../components/decor/Stationery'
 import { Divider } from '../../components/Ornament'
 import { SceneHeading, SceneShell } from '../../components/SceneShell'
-import type { Person, Photo, WeddingContent, WeddingDay, WeddingEvent } from '../../content/types'
+import type { FramedPhoto, Person, WeddingContent, WeddingDay, WeddingEvent } from '../../content/types'
 import { buildIcs, googleCalendarUrl, type CalendarEntry } from '../../lib/calendar'
 import { orderedCouple, primaryDay, solarParts, weekday, dottedDate, lunarText } from '../../lib/format'
 import styles from './Details.module.css'
@@ -32,7 +32,7 @@ export function Details({ content }: { content: WeddingContent }) {
   })
   const mainEntry = entries.find((entry) => entry.day.id === main.id)
   const portraits = content.gallery.flatMap((group) => group.items.flatMap((item) =>
-    item.role === 'hero-portrait' || item.role === 'pair' ? [{ photo: item, sample: Boolean(group.sample) }] : [],
+    item.role === 'hero-portrait' || item.role === 'pair' ? [{ ...item, sample: group.sample }] : [],
   ))
   const realPortraits = portraits.filter((item) => !item.sample)
   const editorialPhotos = realPortraits.length ? realPortraits : portraits
@@ -78,7 +78,7 @@ export function Details({ content }: { content: WeddingContent }) {
             key={day.id}
             day={day}
             index={index}
-            portrait={editorialPhotos[index % Math.max(1, editorialPhotos.length)]}
+            portrait={content.ceremonyPhotos?.[day.id] ?? editorialPhotos[index % Math.max(1, editorialPhotos.length)]}
             events={events.filter((event) => event.dayId === day.id)}
             locationName={(id) => locations.find((location) => location.id === id)?.name}
           />
@@ -129,7 +129,7 @@ function Family({ label, person }: { label: string; person: Person }) {
 interface DayBlockProps {
   day: WeddingDay
   index: number
-  portrait?: { photo: Photo; sample: boolean }
+  portrait?: FramedPhoto & { sample?: boolean }
   events: WeddingEvent[]
   locationName: (id?: string) => string | undefined
 }
@@ -143,8 +143,8 @@ function DayBlock({ day, index, portrait, events, locationName }: DayBlockProps)
     <li className={styles.day} data-reverse={index % 2 === 1} data-photo={Boolean(portrait)} data-anim="day">
       {portrait && (
         <figure className={styles.editorialPhoto} data-anim="ceremony-photo">
-          <ResponsivePicture image={portrait.photo.image} alt={portrait.photo.alt}
-            sizes="(min-width: 900px) 360px, (min-width: 600px) 40vw, 44vw" className={styles.portrait} />
+          <ResponsivePicture image={portrait.image} alt={portrait.alt} style={{ objectPosition: portrait.focus }}
+            sizes="(min-width: 900px) 390px, (min-width: 600px) 40vw, 44vw" className={styles.portrait} />
           {portrait.sample && <figcaption className={styles.photoCaption}>Ảnh minh họa</figcaption>}
         </figure>
       )}

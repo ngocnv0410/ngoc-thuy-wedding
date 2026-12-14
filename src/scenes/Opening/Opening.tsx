@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Chibi } from '../../components/chibi/Chibi'
 import { CoupleNames } from '../../components/CoupleNames'
+import { ResponsivePicture } from '../../components/ResponsivePicture'
 import { Seal } from '../../components/Seal'
 import type { WeddingContent } from '../../content/types'
 import { orderedCouple, primaryDay, solarParts } from '../../lib/format'
@@ -35,6 +36,7 @@ export function Opening({ content, onDone }: OpeningProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [closing, setClosing] = useState(false)
   const [openingEffect, setOpeningEffect] = useState(false)
+  const [photoFailed, setPhotoFailed] = useState(false)
   const [withMusic, setWithMusic] = useState(() => Boolean(content.music))
   const started = useRef(false)
   const finished = useRef(false)
@@ -47,6 +49,7 @@ export function Opening({ content, onDone }: OpeningProps) {
   const doors3D = useDoors3D(started, false)
 
   const { couple, music: track } = content
+  const photo = photoFailed ? undefined : content.openingPhoto
   const leftWho = couple.order === 'bride-first' ? 'bride' : 'groom'
   const [first, second] = orderedCouple(couple)
   const date = solarParts(primaryDay(content.days).solar)
@@ -193,6 +196,7 @@ export function Opening({ content, onDone }: OpeningProps) {
       id="opening"
       ref={ref}
       className={styles.overlay}
+      data-portrait={Boolean(photo)}
       data-closing={closing}
       data-mode={doors3D.active ? '3d' : '2d'}
       role="dialog"
@@ -213,11 +217,22 @@ export function Opening({ content, onDone }: OpeningProps) {
         </div>
 
         {/* Chạm thẳng vào dấu sáp cũng mở thiệp; người dùng bàn phím dùng nút "Mở thiệp". */}
-        <div className={styles.seal} data-anim="seal" onClick={open} aria-hidden="true">
-          <span className={styles.sealHalf} data-half="left" data-anim="seal-left">
+        <div className={styles.seal} data-anim="seal" onClick={open}>
+          {photo && (
+            <div className={styles.medallion} data-anim="medallion" onError={() => setPhotoFailed(true)}>
+              <ResponsivePicture
+                image={photo.image}
+                alt={photo.alt}
+                sizes="min(57vw, 27vh, 310px)"
+                priority
+                style={{ objectPosition: photo.focus }}
+              />
+            </div>
+          )}
+          <span className={styles.sealHalf} data-half="left" data-anim="seal-left" aria-hidden="true">
             <Seal monogram={couple.monogram} />
           </span>
-          <span className={styles.sealHalf} data-half="right" data-anim="seal-right">
+          <span className={styles.sealHalf} data-half="right" data-anim="seal-right" aria-hidden="true">
             <Seal monogram={couple.monogram} />
           </span>
         </div>
