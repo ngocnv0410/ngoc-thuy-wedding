@@ -42,7 +42,7 @@ function PhotoFrame({ photo, heading, children }: { photo: HeadingPhotoContent; 
         <ResponsivePicture image={photo.image} alt={photo.alt} sizes="(min-width: 1024px) 640px, 90vw"
           className={styles.image} style={{ objectPosition: photo.focus ?? '50% 50%' }} data-anim="heading-image" />
       </div>
-      {heading && <><span className={styles.scrim} aria-hidden="true" /><div className={styles.heading}>{heading}</div></>}
+      {heading && <div className={styles.heading}>{heading}</div>}
       {photo.sample && <span className={styles.badge}>Ảnh mẫu</span>}
     </div>
     <BotanicalCorner corner="bottom-right" variant="photo" />

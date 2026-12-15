@@ -107,9 +107,9 @@ chia sẻ link tiếp tục dùng bộ cành lá cũ. Xem [tài nguyên, prompt 
 
 `src/content/heading-photos.ts` cấu hình ba ảnh ngang cho các mục `thong-tin`, `dia-diem`
 và `mung-cuoi`. Khi đổi ảnh, cập nhật `image`, mô tả `alt` và chỉnh `focus` (CSS
-`object-position`) để khuôn mặt nằm giữa mép trên được làm mờ nhẹ và dải chữ phía dưới.
-Ảnh chuyển dần sang màu ngà ở phần tiêu đề. Khung ảnh rộng bằng phần nội dung trên điện thoại, tối đa
-640px trên máy tính, cao tối thiểu 236px hoặc 284px tùy màn hình. Khi thiếu ảnh hoặc
+`object-position`) để khuôn mặt nằm phía trên dải chữ. Ảnh bo hai góc trên và chỉ
+mờ dần trong một phần tư cuối ảnh. Khung ảnh rộng bằng phần nội dung trên điện thoại, tối đa
+640px trên máy tính, cao tối đa 236px hoặc 284px tùy màn hình. Khi thiếu ảnh hoặc
 ảnh không tải được, tiêu đề và nhân vật vẫn hiển thị.
 Các tiêu đề có chibi cùng cỡ, co giãn từ 64–86px theo màn hình ở góc: lịch, bản đồ, máy ảnh, phong thư và cảm tạ.
 Tiêu đề không có ảnh vẫn giữ nhân vật; phần lời chúc chỉ có một nhân vật, đổi cử chỉ sau khi gửi.

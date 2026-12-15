@@ -151,6 +151,28 @@
 
 .arch .photo { transform-origin: 50% 35%; }
 
+/* The photograph extends just under the carved inner edge of the frame. */
+.portrait[data-framed='true'] .arch {
+  inset: -19% -12% -1%;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.portrait[data-framed='true'] .arch::before { content: none; }
+.portrait[data-framed='true'] .arch picture {
+  inset: 17% 12% 6%;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  outline: none;
+}
+.portrait[data-framed='true'] .arch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/decor/gilded-arch.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 5px 5px rgb(71 39 12 / 0.18));
+  pointer-events: none;
+}
+
 .illustration {
   position: absolute;
   z-index: 1;
@@ -311,6 +333,9 @@
 .portrait[data-framed='true'] [data-dance-2d] { width: 66%; height: auto; right: -19%; }
 
 /* Short viewports keep the portrait in proportion to the available height. */
+@media (max-width: 420px) {
+  .portrait[data-framed='true'] { margin-top: clamp(12px, 132px - 30vw, 38px); }
+}
 @media (max-width: 899px) and (max-height: 700px) {
   .stationery { padding-block: 64px 88px; }
   .portrait { width: clamp(136px, 24svh, 170px); }

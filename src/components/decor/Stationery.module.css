@@ -28,3 +28,17 @@
 .stationery[data-tone='dark'] {
   mask-image: linear-gradient(to bottom, transparent, #000 var(--space-9));
 }
+
+/* Keep the flowers anchored to the section. On phones only the upper corner
+   should paint above the photo, leaving the paper and lower corner behind. */
+@media (max-width: 767px) {
+  :global(main > section:has([data-heading-photo])) > .stationery {
+    z-index: auto;
+    mask-image: none;
+  }
+  :global(section:has([data-heading-photo])) > .stationery > [data-corner='top-left'] {
+    z-index: 3;
+    top: 12px;
+    width: clamp(168px, 46vw, 220px);
+  }
+}

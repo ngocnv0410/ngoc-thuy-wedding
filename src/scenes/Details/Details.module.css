@@ -130,14 +130,19 @@
 .day[data-photo='false'] { grid-template-columns: minmax(0, 1fr); }
 .day[data-photo='false'] .editorialCopy { grid-column: 1; }
 .editorialPhoto {
+  --rail: clamp(7px, 1.7vw, 16px);
   position: relative;
   margin: 0;
   min-width: 0;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
+  border: var(--rail) solid #95623c;
+  border-image: url('../../assets/decor/walnut-frame.webp') 32 stretch;
   background: #eae0d2;
+  box-shadow: 0 3px 5px rgb(65 37 15 / 0.16), 0 14px 24px -12px rgb(65 37 15 / 0.32);
 }
-.editorialPhoto picture { display: block; width: 100%; height: 100%; }
+.editorialPhoto picture {
+  display: block;
+  aspect-ratio: 3 / 4;
+}
 .portrait {
   display: block;
   width: 100%;
@@ -230,7 +235,7 @@
 @media (max-width: 360px) {
   .day { gap: 10px; }
   .dayTitle { font-size: 21px; }
-  .editorialPhoto { aspect-ratio: 2 / 3; }
+  .editorialPhoto picture { aspect-ratio: 2 / 3; }
 }
 
 .actions {
