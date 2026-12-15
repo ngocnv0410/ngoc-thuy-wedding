@@ -28,6 +28,8 @@ export const gallery: GalleryChapter[] = [{
   id: 'ngoc-thuy',
   title: 'Ảnh cưới Ngọc và Thủy',
   items: [
+    { image: sunlight, role: 'detail', alt: 'Thủy mỉm cười trong vòng tay Ngọc dưới nắng chiều', focus: '50% 8%' },
+    { image: veil, role: 'pair', alt: 'Thủy nâng khăn voan, sánh bước cùng Ngọc giữa hai hàng cây', focus: '50% 85%' },
     { image: saveTheDate, role: 'pair', alt: 'Ngọc và Thủy cùng cầm tấm vải ghi “Save the Date”' },
     { image: ring, role: 'detail', alt: 'Ngọc đeo nhẫn cưới cho Thủy', focus: '50% 20%' },
     { image: kiss, role: 'detail', alt: 'Ngọc hôn tay Thủy bên bó hoa tulip trắng' },
@@ -50,7 +52,5 @@ export const gallery: GalleryChapter[] = [{
     { image: vows, role: 'pair', alt: 'Ngọc và Thủy cùng đọc thiệp trong vườn hoa' },
     { image: shade, role: 'pair', alt: 'Ngọc che ô trắng và nắm tay Thủy bên bậc thềm', focus: '50% 11%' },
     { image: steps, role: 'pair', alt: 'Ngọc và Thủy đứng trên cầu thang đá, váy cưới trải dài theo các bậc thang', focus: '50% 70%' },
-    { image: sunlight, role: 'detail', alt: 'Thủy mỉm cười trong vòng tay Ngọc dưới nắng chiều', focus: '50% 8%' },
-    { image: veil, role: 'pair', alt: 'Thủy nâng khăn voan, sánh bước cùng Ngọc giữa hai hàng cây', focus: '50% 85%' },
   ],
 }]

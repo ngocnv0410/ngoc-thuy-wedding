@@ -5,6 +5,47 @@ import { chromium } from 'playwright'
 const directory = process.env.REVIEW_DIR || 'output/heading-photos'
 const base = process.env.WEDDING_BASE || 'http://localhost:4178/'
 const devBase = process.env.WEDDING_DEV_BASE || 'http://localhost:5173/'
+
+async function reviewAlbum(page, album, sources, width) {
+ const main = album.locator('[data-slot="0"]')
+ const thumbs = album.locator('button[data-photo-index]')
+ async function check(index) {
+  await album.locator(`[data-photo-index="${index}"][aria-current="true"]`).waitFor()
+  assert.equal(await album.locator('[data-photo-index][aria-current="true"]').count(), 1)
+  assert.equal(await main.locator('img').evaluate(async img => { await img.decode(); return img.src }), sources[index])
+ }
+ await check(0)
+ await album.getByRole('button', { name: 'Ảnh sau', exact: true }).click()
+ await check(1)
+ await album.getByRole('button', { name: 'Ảnh trước', exact: true }).click()
+ await check(0)
+ if (width >= 768) {
+  await album.locator('[data-slot="1"]').click()
+  await check(1)
+  await album.locator('[data-slot="-1"]').click()
+  await check(0)
+ }
+ await thumbs.nth(2).click()
+ await check(2)
+ for (const [key, index] of [['ArrowRight', 3], ['ArrowLeft', 2], ['End', 23], ['Home', 0]]) {
+  await main.press(key)
+  await check(index)
+ }
+ for (const opener of [thumbs.first(), main]) {
+  await opener.click()
+  await page.locator('.pswp--open').waitFor()
+  await page.waitForFunction(() => document.activeElement?.classList.contains('pswp'))
+  if (opener === main) {
+   await page.keyboard.press('ArrowRight')
+   await check(1)
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('.pswp--open').waitFor({ state: 'detached' })
+  assert(await main.evaluate(button => button === document.activeElement))
+ }
+ await check(1)
+}
+
 await mkdir(directory,{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:process.env.CHROMIUM_NO_SANDBOX === '1' ? ['--no-sandbox'] : []})
 for(const width of [320,390,768,1440]) {
@@ -17,6 +58,18 @@ for(const width of [320,390,768,1440]) {
   await photo.scrollIntoViewIfNeeded();await photo.locator('img[data-anim="heading-image"]').evaluate(i=>i.decode());await p.waitForTimeout(950)
   const metrics=await photo.evaluate((e,title)=>({width:e.clientWidth,height:e.clientHeight,top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom,titleTop:document.getElementById(title).getBoundingClientRect().top,titleBottom:document.getElementById(title).getBoundingClientRect().bottom,img:(()=>{const i=e.querySelector('img[data-anim="heading-image"]');return i.complete&&i.naturalWidth>0})()}),title)
   assert(metrics.img,`${id}: photo loaded`)
+  const image = photo.locator('img[data-anim="heading-image"]')
+  const landscape = await image.evaluate(img => {
+   const box = img.getBoundingClientRect()
+   return {
+    fullWidth: img.naturalWidth > img.naturalHeight && box.width / box.height >= img.naturalWidth / img.naturalHeight - 0.01,
+    width: box.width,
+    height: box.height,
+   }
+  })
+  assert(landscape.fullWidth, `${id}: landscape photo keeps its full width`)
+  assert(Math.abs(landscape.width - metrics.width) <= 1, `${id}: photo spans its banner`)
+  assert(landscape.height <= metrics.height + 1, `${id}: photo stays inside its compact banner`)
   assert(metrics.titleTop>=metrics.top && metrics.titleBottom<=metrics.bottom,`${id}: title inside photo banner`)
   assert(metrics.titleTop>=metrics.top+metrics.height*0.55,`${id}: title stays in lower band, away from faces`)
   assert(metrics.width<=640)
@@ -39,11 +92,14 @@ for(const width of [320,390,768,1440]) {
  assert.equal(await thumbnails.count(),24)
  await thumbnails.first().scrollIntoViewIfNeeded()
  const sources=await thumbnails.evaluateAll(images=>Promise.all(images.map(async image=>{
+  // Reach lazy thumbnails outside the horizontal viewport during this review.
+  image.loading='eager'
   await image.decode()
   return image.src
  })))
  assert.equal(new Set(sources).size,24,'all 24 wedding photos load and are distinct')
  assert.equal(new Set([...daySources,...sources]).size,26,'the two ceremonies have their own portraits')
+ await reviewAlbum(p,album,sources,width)
  assert(!/09:00|Giờ minh họa/.test(await p.locator('#dia-diem').innerText()))
  const botanical=p.locator('[data-corner] img').first()
  await botanical.scrollIntoViewIfNeeded();await p.waitForFunction(()=>[...document.querySelectorAll('[data-corner] img')].filter(i=>i.complete).every(i=>i.naturalWidth>0))

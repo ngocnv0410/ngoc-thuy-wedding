@@ -1,37 +1,32 @@
 import type { Photo } from '../../content/types'
-
-export interface LightboxItem {
-  photo: Photo
-  /** Thumbnail trên trang — PhotoSwipe phóng ra từ đúng vị trí này và trả focus về khi đóng. */
-  element: HTMLElement
-}
+import { lockScroll } from '../../motion/useMotion'
 
 /**
  * Lightbox album (PhotoSwipe 5) — thư viện và CSS chỉ tải khi khách bấm vào ảnh đầu tiên.
- * Có sẵn: vuốt, pinch-zoom, ←/→/Esc, focus trap, trả focus về ảnh vừa mở.
+ * Khi đóng, đưa tiêu điểm về ảnh đang xem trong album.
  */
-export async function openLightbox(items: LightboxItem[], index: number) {
+export async function openLightbox(photos: Photo[], index: number, onChange: (index: number) => void, onClose: () => void) {
   const [{ default: PhotoSwipe }] = await Promise.all([
     import('photoswipe'),
     import('photoswipe/style.css'),
     import('./lightbox.css'),
   ])
+  // Ignore a second tap while the same viewer was downloading.
+  if (document.querySelector('.pswp')) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const pswp = new PhotoSwipe({
-    dataSource: items.map(({ photo, element }) => ({
+    dataSource: photos.map((photo) => ({
       src: photo.image.img.src,
       width: photo.image.img.w,
       height: photo.image.img.h,
       // Ưu tiên WebP (AVIF chưa được mọi webview hỗ trợ trong <img srcset>).
       srcset: photo.image.sources.webp ?? photo.image.sources.jpeg ?? photo.image.sources.jpg,
       alt: photo.alt,
-      msrc: element.querySelector('img')?.currentSrc,
-      element,
-      thumbCropped: true,
     })),
     index,
-    showHideAnimationType: reduced ? 'fade' : 'zoom',
+    showHideAnimationType: reduced ? 'none' : 'fade',
+    returnFocus: false,
     bgOpacity: 0.96,
     closeTitle: 'Đóng (Esc)',
     zoomTitle: 'Phóng to',
@@ -41,5 +36,10 @@ export async function openLightbox(items: LightboxItem[], index: number) {
     indexIndicatorSep: ' / ',
   })
 
-  pswp.init()
+  pswp.on('change', () => onChange(pswp.currIndex))
+  pswp.on('destroy', () => {
+    lockScroll(false)
+    onClose()
+  })
+  if (pswp.init()) lockScroll(true)
 }

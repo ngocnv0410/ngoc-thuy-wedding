@@ -58,9 +58,10 @@ Hai sự kiện trong `src/content/wedding.ts` đang dùng giờ **minh họa** 
 Khi chốt lịch, thay giờ rồi bỏ `sampleTime`; nhãn mẫu trên thiệp và lịch xuất sẽ tự bỏ.
 Giữ nguyên ngày cưới và địa điểm thật.
 
-Album gồm 24 ảnh cưới theo thứ tự trong `src/content/gallery.ts`. Ảnh thu nhỏ hình vuông
-xếp thành 3 cột trên màn hình dưới 768px và 6 cột từ 768px trở lên.
-Bấm vào ảnh để xem trọn khung hình trong PhotoSwipe. Album và trình xem ảnh đều ẩn chú thích.
+Album gồm 24 ảnh cưới theo thứ tự trong `src/content/gallery.ts`. Vuốt ngang, bấm ảnh bên cạnh
+hoặc chọn ảnh trên dải thu nhỏ để đổi ảnh chính. Bàn phím hỗ trợ phím mũi tên trái và phải,
+`Home` để về ảnh đầu và `End` để đến ảnh cuối. Bấm ảnh chính hoặc bấm lại ảnh thu nhỏ đang chọn
+để xem trọn khung hình trong PhotoSwipe. Nhấn `Esc` để đóng.
 Lễ ăn hỏi và lễ đón dâu mỗi lễ có một ảnh riêng, khác với 24 ảnh trong album.
 
 Ảnh lưu tại `src/assets/photos/DSC_*.webp`. Vite dùng `vite-imagetools` để tạo các kích cỡ
@@ -104,10 +105,10 @@ và ánh sáng nền bám theo cuộn để giảm vẽ lại toàn màn hình. 
 Góc ảnh chỉ có hoa lá. Ảnh xem trước khi
 chia sẻ link tiếp tục dùng bộ cành lá cũ. Xem [tài nguyên, prompt và kiểm tra](docs/floral-corners.md).
 
-`src/content/heading-photos.ts` cấu hình ba ảnh cưới cho các mục `thong-tin`, `dia-diem`
+`src/content/heading-photos.ts` cấu hình ba ảnh ngang cho các mục `thong-tin`, `dia-diem`
 và `mung-cuoi`. Khi đổi ảnh, cập nhật `image`, mô tả `alt` và chỉnh `focus` (CSS
-`object-position`) để khuôn mặt nằm phía trên dải chữ. Dải dưới ảnh chuyển dần sang
-màu ngà để tiêu đề dễ đọc. Khung ảnh rộng bằng phần nội dung trên điện thoại, tối đa
+`object-position`) để khuôn mặt nằm giữa mép trên được làm mờ nhẹ và dải chữ phía dưới.
+Ảnh chuyển dần sang màu ngà ở phần tiêu đề. Khung ảnh rộng bằng phần nội dung trên điện thoại, tối đa
 640px trên máy tính, cao tối thiểu 236px hoặc 284px tùy màn hình. Khi thiếu ảnh hoặc
 ảnh không tải được, tiêu đề và nhân vật vẫn hiển thị.
 Các tiêu đề có chibi cùng cỡ, co giãn từ 64–86px theo màn hình ở góc: lịch, bản đồ, máy ảnh, phong thư và cảm tạ.
