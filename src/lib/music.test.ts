@@ -11,6 +11,7 @@ class FakeAudio extends EventTarget {
   currentTime = 0
   duration = 180
   ended = false
+  seeking = false
   paused = true
   load = vi.fn()
   setAttribute = vi.fn()
@@ -89,6 +90,24 @@ describe('background piano', () => {
     expect(player.getPlaying()).toBe(true)
     vi.advanceTimersByTime(2100)
     expect(audio.volume).toBeCloseTo(0.35)
+  })
+
+  it('recovers after a WebKit waiting event when the clock resumes without canplay', () => {
+    player.play()
+    audio.start()
+    audio.readyState = 2
+    audio.dispatchEvent(new Event('waiting'))
+    audio.dispatchEvent(new Event('timeupdate'))
+    expect(player.getSnapshot().loading).toBe(true)
+    audio.seeking = true
+    audio.currentTime = 1
+    audio.dispatchEvent(new Event('timeupdate'))
+    expect(player.getSnapshot().loading).toBe(true)
+    audio.seeking = false
+    audio.currentTime = 1.2
+    audio.dispatchEvent(new Event('timeupdate'))
+    expect(player.getSnapshot()).toMatchObject({ loading: false, playing: true, wanted: true })
+    expect(audio.play).toHaveBeenCalledOnce()
   })
 
   it('fades out before pausing, then resumes at the current playback position', () => {

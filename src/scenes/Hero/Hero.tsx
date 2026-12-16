@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
-import { ChibiCouple } from '../../components/chibi/Chibi'
 import { ChibiStory } from '../../components/chibi/ChibiStory'
-import { DanceStage } from '../../components/dance2d/DanceStage'
+import { DancePlayer } from '../../components/dance2d/DancePlayer'
 import { CoupleNames } from '../../components/CoupleNames'
 import { DateBlock } from '../../components/DateBlock'
 import { Stationery } from '../../components/decor/Stationery'
@@ -26,6 +25,7 @@ export function Hero({ content, onReplay }: HeroProps) {
   useSceneMotion(ref, 'hero')
 
   const { couple, cover } = content
+  const dance = content.music?.dance
   const fullBleed = cover && 'landscape' in cover
   const [first, second] = orderedCouple(couple)
   const day = primaryDay(content.days)
@@ -82,36 +82,35 @@ export function Hero({ content, onReplay }: HeroProps) {
   }
 
   return (
-    <section ref={ref} id="bia" className={styles.stationery} aria-labelledby="hero-title" data-light="morning">
+    <section ref={ref} id="bia" className={styles.stationery} data-dance-cover={dance} aria-labelledby="hero-title" data-light="morning">
       <Stationery
         seed={5}
         drapes={['top-left', 'bottom-right']}
       />
 
-      <Petals />
+      {!dance && <Petals />}
       <div className={styles.composition}>
-        <div className={styles.portrait} data-anim="portrait" data-framed={Boolean(cover && !photoFailed)}>
-          <div className={styles.arch} onError={() => setPhotoFailed(true)}>
-            {cover && !photoFailed && (
-              <ResponsivePicture
-                image={cover.image}
-                alt={cover.alt}
-                sizes="(min-width: 900px) min(32vw, 390px), min(54vw, 220px)"
-                priority
-                className={styles.photo}
-                style={{ objectPosition: cover.focus }}
-                data-anim="photo"
-              />
-            )}
-          </div>
-          {content.music?.dance ? (
-            <DanceStage key={content.music.dance} dance={content.music.dance} className={styles.illustration}
-              fallback={<ChibiCouple pose="stand" lean size="lg" />} />
-          ) : (
+        {dance ? (
+          <DancePlayer key={dance} dance={dance} />
+        ) : (
+          <div className={styles.portrait} data-anim="portrait" data-framed={Boolean(cover && !photoFailed)}>
+            <div className={styles.arch} onError={() => setPhotoFailed(true)}>
+              {cover && !photoFailed && (
+                <ResponsivePicture
+                  image={cover.image}
+                  alt={cover.alt}
+                  sizes="(min-width: 900px) min(32vw, 390px), min(54vw, 220px)"
+                  priority
+                  className={styles.photo}
+                  style={{ objectPosition: cover.focus }}
+                  data-anim="photo"
+                />
+              )}
+            </div>
             <ChibiStory kind="welcome" size="lg" className={styles.illustration} />
-          )}
-          <span className={styles.portraitDate} aria-hidden="true">{year} <span>✦</span> {date}.{month}</span>
-        </div>
+            <span className={styles.portraitDate} aria-hidden="true">{year} <span>✦</span> {date}.{month}</span>
+          </div>
+        )}
         <div className={styles.frame} data-anim="frame">
           {masthead}
           {names}

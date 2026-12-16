@@ -30,6 +30,8 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]].filter
         }
       }
     })
+    // A rejected video must still support the existing mobile WebP renderer.
+    await page.route('**/dance/*/dance.mp4', route => route.abort('failed'))
     // First lookahead fails once, then takes longer than a sheet's duration to load.
     let attempts = 0
     await page.route('**/dance/bang-bang-bang/couple-1-*.webp', async route => {
@@ -40,7 +42,10 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]].filter
     })
     await page.goto(`${base}?music=bangbangbang`, { waitUntil: 'networkidle' })
     const stage = page.locator('[data-dance-2d="bang-bang-bang"]')
-    await page.locator('[data-dance-2d][data-ready="true"]').waitFor()
+    await page.getByRole('button', { name: 'Mở trình phát nhạc' }).click()
+    await page.getByRole('button', { name: 'Bật nhạc nền', exact: true }).click()
+    await page.getByRole('button', { name: 'Đóng trình phát nhạc' }).click()
+    await page.locator('[data-dance-2d][data-ready="true"] canvas').waitFor()
     await stage.evaluate(stage => {
       new MutationObserver(records => {
         for (const record of records) if (record.attributeName === 'data-ready' && record.oldValue === 'true' && stage.dataset.ready !== 'true') window.danceReview.fallbackFlashes++
@@ -52,9 +57,6 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]].filter
       }
       requestAnimationFrame(sample)
     })
-    await page.getByRole('button', { name: 'Mở trình phát nhạc' }).click()
-    await page.getByRole('button', { name: 'Bật nhạc nền', exact: true }).click()
-    await page.getByRole('button', { name: 'Đóng trình phát nhạc' }).click()
     await page.waitForFunction(() => document.querySelector('audio')?.currentTime > 1)
     await page.waitForFunction(() => {
       const frames = window.danceReview.frames
@@ -93,8 +95,8 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]].filter
     // Image fallback also works if ImageBitmap is unavailable/rejects on Safari.
     await page.addInitScript(() => { window.createImageBitmap = undefined })
     await page.goto(`${base}?music=bangbangbang`, { waitUntil: 'networkidle' })
-    await page.locator('[data-dance-2d][data-ready="true"]').waitFor()
     await page.getByRole('button', { name: 'Bật nhạc nền', exact: true }).click()
+    await page.locator('[data-dance-2d][data-ready="true"] canvas').waitFor()
     await page.waitForFunction(() => Number(document.querySelector('[data-dance-2d] canvas').dataset.frame) > 48)
     assert.deepEqual(errors, [])
     console.log(`${name}: image decoder fallback playback OK`)

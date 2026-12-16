@@ -330,7 +330,6 @@
   padding: 0;
 }
 .portrait[data-framed='true'] .illustration [data-chibi] { --chibi-h: 34cqw; }
-.portrait[data-framed='true'] [data-dance-2d] { width: 66%; height: auto; right: -19%; }
 
 /* Short viewports keep the portrait in proportion to the available height. */
 @media (max-width: 420px) {
@@ -355,4 +354,35 @@
 @media (max-width: 599px) {
   .stationery .replay { left: 8px; right: auto; font-size: 10px; }
   .stationery .cue { text-shadow: 0 0 4px var(--color-ivory), 0 1px 2px var(--color-ivory); }
+}
+
+/* Keep the dance and its music control together above the wedding details. */
+@media (max-width: 899px) {
+  .stationery[data-dance-cover] {
+    padding-block: calc(84px + env(safe-area-inset-top)) calc(86px + env(safe-area-inset-bottom));
+  }
+  [data-dance-cover] .composition { gap: clamp(10px, 1.7svh, 18px); }
+  [data-dance-cover] [data-corner] { width: min(45vw, 210px); }
+  [data-dance-cover] .frame { gap: 4px; }
+  [data-dance-cover] .divider { width: min(58%, 230px); }
+  [data-dance-cover] .tagline { max-width: none; margin-top: 4px; font-size: clamp(16px, 4.6vw, 19px); }
+  [data-dance-cover] .cueLine { height: 22px; }
+}
+@media (max-width: 599px) {
+  [data-dance-cover] .cue { font-size: 10px; letter-spacing: 0.12em; }
+  [data-dance-cover] .replay { left: 4px; padding-inline: 4px; }
+  [data-dance-cover] .quickLinks { flex-wrap: nowrap; }
+  [data-dance-cover] .quickLinks a { padding-inline: clamp(10px, 4vw, 20px); }
+}
+@media (max-width: 899px) and (max-height: 740px) {
+  [data-dance-cover] .divider { display: none; }
+  [data-dance-cover] .quickLinks { margin-top: 4px; }
+  [data-dance-cover] .frame { gap: 2px; }
+}
+@media (min-width: 520px) and (max-width: 899px) and (max-height: 500px) {
+  .stationery[data-dance-cover] { padding-block: calc(66px + env(safe-area-inset-top)) 76px; }
+  [data-dance-cover] .composition { grid-template-columns: 1fr 1.3fr; }
+  [data-dance-cover] .tagline { font-size: 16px; }
+  [data-dance-cover] .quickLinks a { padding-inline: 12px; }
+  [data-dance-cover] .names[data-size='hero'] { font-size: min(8vw, 58px); }
 }

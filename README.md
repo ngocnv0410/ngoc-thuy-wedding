@@ -15,8 +15,8 @@ Nội dung thiệp nằm trong `src/content/wedding.ts`; thông tin mừng cư�
 
 Cửa giấy ngọc trai sáng, hoa mẫu đơn nổi và hai dải sáng nhũ vàng. Mở bằng phối cảnh CSS
 để cùng một thiết kế hiển thị toàn màn hình trên điện thoại, tablet và desktop; giữ đầy đủ viền và hoa.
-Ảnh chân dung của Ngọc và Thủy nằm phía trên dấu sáp. Sau khi mở cửa, khách thấy ảnh
-cưới trong khung vòm trên bìa cùng hai nhân vật chibi.
+Ảnh chân dung của Ngọc và Thủy nằm phía trên dấu sáp. Sau khi mở cửa, khách dùng liên kết thường thấy ảnh
+cưới trong khung vòm trên bìa cùng hai nhân vật chibi. Hai liên kết nhạc có bìa nhảy riêng.
 Bộ chọn chế độ thiệp đã được bỏ; nút nhạc mở trình phát và bật/tắt nhạc nền.
 Giữ thao tác bỏ qua, mở lại, bàn phím và chế độ giảm chuyển động.
 Xem [thiết kế và kiểm tra màn mở thiệp](docs/opening-ivory-garden.md).
@@ -82,18 +82,19 @@ Mỗi chương dùng một cử chỉ riêng: bìa Nguyên bản chào/nắm tay
 cuối thiệp vẫy chào. Chibi giữ nguyên vị trí chân khi diễn các cử chỉ này.
 BANG BANG và BAD có vũ đạo theo nhạc trên bìa. Các chương còn lại giữ cử chỉ riêng.
 
-BANG BANG dùng khung hình ghép đôi 320×240 ở 24 fps. Trình phát giữ hai tấm sprite
-(khoảng 9,4 MiB sau giải mã), tải/giải mã tuần tự và giải phóng ảnh khi ra khỏi khung nhìn.
-Khi mạng chậm hoặc chuyển tấm, giữ hình vừa vẽ thay vì bật lại ảnh đứng; lỗi tải tạm thời
-được thử lại có giới hạn. Safari không giải mã được ImageBitmap sẽ dùng bộ giải mã ảnh.
-Dựng lại tài nguyên bằng `npm run sprites`. Kiểm tra phát hết vòng nhạc, mạng lỗi/chậm,
-tua khi tạm dừng, bộ nhớ và link bản đồ trên mobile WebKit/Chromium bằng
-`node scripts/review-dance-playback.mjs` (cần Playwright; mặc định dev ở cổng 5173,
-có thể đặt `WEDDING_BASE`, `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`).
+Hai liên kết nhạc có bìa riêng với vòm nhẫn vàng và nút phát ngay dưới cặp đôi.
+Trước khi bật nhạc chỉ tải ảnh tĩnh khoảng 8 KB cho điệu nhảy đã chọn. Khi bật nhạc,
+trình duyệt phát video H.264 không tiếng ở 24 fps (khoảng 0,96 MB cho BANG BANG BANG
+và 1,54 MB cho BAD). Đồng hồ nhạc điều khiển tua, tạm dừng, phát lặp và trở lại bìa.
+Khi cuộn khỏi bìa, video dừng và nhạc tiếp tục. Chế độ giảm chuyển động giữ ảnh tĩnh.
+Nếu video gặp lỗi, thiệp dùng lại bộ WebP theo từng nhóm 16 khung hình.
+
+Sau khi thay bộ WebP, chạy `node scripts/encode-dances.mjs` (cần FFmpeg có libx264)
+để cập nhật video và ảnh tĩnh. Xem [hướng dẫn kiểm tra trên điện thoại](docs/2.5d-dance.md).
 
 Kiểm tra chuyển động theo chương và chân đứng yên trên bản build/preview bằng
 `node scripts/review-chapter-motion.mjs` (mặc định preview ở cổng 4174; có thể đặt
-`WEDDING_BASE`). Script cũng kiểm tra liên kết trực tiếp và đổi vũ đạo khi đang phát nhạc.
+`WEDDING_BASE`). Script cũng kiểm tra liên kết trực tiếp và nút phát nhạc.
 
 ## Hoa góc và ảnh nền tiêu đề
 
@@ -124,7 +125,7 @@ Chạy `npm run textures` để dựng lại từ mã marble và ảnh cánh c�
 Màn mở đầu trên thiết bị cảm ứng dùng 180 hạt sáng ở tối đa 24 fps và canvas mật độ 1×.
 Animation của các mục chỉ được khởi tạo khi gần khung nhìn, sau khi mở thiệp.
 Điều hướng mục lục trên điện thoại dùng cuộn native, không tween vị trí cuộn mỗi khung hình.
-Kiểm tra mở lần đầu với bộ nhớ đệm trống, tải lại, cuộn tới từng mục và phát nhạc BANG BANG
+Kiểm tra mở lần đầu với bộ nhớ đệm trống, tải lại, cuộn tới từng mục và phát cả hai bản nhạc
 trên mobile WebKit/Chromium bằng `node scripts/review-mobile-performance.mjs` (Playwright;
 `WEDDING_BASE` mặc định cổng 4174, hỗ trợ `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`, `REVIEW_DIR`).
 Kiểm tra browser với `scripts/review-heading-photos.mjs` (Playwright tùy chọn như các

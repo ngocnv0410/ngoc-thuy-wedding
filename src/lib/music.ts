@@ -109,8 +109,17 @@ export class MusicPlayer {
       cancelAnimationFrame(this.fadeFrame)
       this.update({ wanted: false, playing: false, loading: false })
     })
+    let waitingAt = 0
     audio.addEventListener('waiting', () => {
+      waitingAt = audio.currentTime
       if (this.state.wanted) this.update({ loading: true })
+    })
+    // WebKit can resume a loop at HAVE_CURRENT_DATA without another canplay/playing
+    // event. Wake the dance once the audio clock itself confirms playback.
+    audio.addEventListener('timeupdate', () => {
+      if (this.state.loading && this.state.wanted && this.state.playing &&
+        !audio.paused && !audio.seeking && audio.readyState >= 2 &&
+        Math.abs(audio.currentTime - waitingAt) > 0.05) this.update({ loading: false })
     })
     audio.addEventListener('canplay', () => this.update({ loading: false }))
     audio.addEventListener('error', () => {

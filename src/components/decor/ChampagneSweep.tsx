@@ -105,7 +105,7 @@ export function ChampagneSweep() {
         chapter = visible
         elapsed = 0
       }
-      if (!chapter || completed.has(chapter)) return
+      if (!chapter || completed.has(chapter) || chapter.hasAttribute('data-dance-cover')) return
       if (now < readyAt) {
         schedule(readyAt - now)
         return

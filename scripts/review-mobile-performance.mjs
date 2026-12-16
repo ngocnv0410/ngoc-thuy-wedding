@@ -11,7 +11,7 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]]) {
   const browser = await engine.launch(name === 'chromium' && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
   try {
     // Fresh contexts prevent cached scripts/images/sessionStorage from masking first-load problems.
-    for (const mode of ['', '?music=bangbangbang']) {
+    for (const mode of ['', '?music=bangbangbang', '?music=bad']) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
       const page = await context.newPage()
       const errors = []
@@ -30,15 +30,15 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]]) {
       const pixels = await openingCanvas.evaluate(canvas => canvas.width * canvas.height)
       assert(pixels <= 390 * 844, `${name}: opening canvas stays at CSS resolution on DPR 3`)
       assert.equal(await page.evaluate(() => window.mobileReview.svgBlobs), 0, 'no filtered paper SVG decoding at runtime')
-      assert.equal(await page.locator('main canvas').count(), mode ? 1 : 0, 'paper backgrounds allocate no canvases')
-      await page.screenshot({ path: `${directory}/${name}-${mode ? 'dance' : 'original'}-opening.png` })
+      assert.equal(await page.locator('main canvas').count(), 0, 'paper and idle dance allocate no canvases')
+      await page.screenshot({ path: `${directory}/${name}-${mode.slice(7) || 'original'}-opening.png` })
       await page.getByRole('button', { name: 'Mở thiệp', exact: true }).click()
       await page.locator('#opening').waitFor({ state: 'detached', timeout: 15000 })
       const openingMs = Date.now() - started
       assert.notEqual(await page.evaluate(() => document.documentElement.style.overflow), 'hidden')
       if (mode) {
         await page.locator('[data-dance-2d][data-ready="true"]').waitFor()
-        await page.waitForFunction(() => Number(document.querySelector('[data-dance-2d] canvas').dataset.frame) > 24)
+        await page.waitForFunction(() => document.querySelector('[data-dance-player] video')?.currentTime > 1)
       }
       // Use the actual menu navigation to cover native smooth scrolling and lazy scene motion.
       await page.getByRole('button', { name: 'Mục lục', exact: true }).click()
@@ -55,7 +55,7 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]]) {
       assert(stats.canvasPixels * 4 < 3 * 1024 ** 2, 'visible canvas backing stores remain under 3 MiB')
       assert.equal(stats.svgBlobs, 0)
       assert.deepEqual(errors, [])
-      await page.screenshot({ path: `${directory}/${name}-${mode ? 'dance' : 'original'}-hero.png` })
+      await page.screenshot({ path: `${directory}/${name}-${mode.slice(7) || 'original'}-hero.png` })
       report.push({ engine: name, mode: mode || 'original', openingMs, ...stats })
       console.log(`${name} ${mode || 'original'}: cold opening, native chapter navigation, all chapters and low canvas memory OK`, stats)
       // Reopening/reloading must also leave scroll unlocked.

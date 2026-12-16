@@ -1,7 +1,7 @@
 /** Optional browser check; uses the production preview and never sends a guestbook message. */
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { chromium } from 'playwright'
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: process.env.CHROMIUM_NO_SANDBOX === '1' ? ['--no-sandbox'] : [] })
 const base = process.env.WEDDING_BASE || 'http://localhost:4174/'
 const directory = process.env.REVIEW_DIR || 'output/chapter-motion'
@@ -42,20 +42,17 @@ try {
     assert.deepEqual(danceRequests, [], 'original mode does not load dance sprites')
     for (const [mode, dance] of [['bangbangbang', 'bang-bang-bang'], ['bad', 'ateez-bad']]) {
       await page.goto(`${base}?music=${mode}`, { waitUntil: 'networkidle' })
-      await page.locator(`#bia [data-dance-2d="${dance}"][data-ready="true"]`).waitFor()
+      await page.locator(`#bia [data-dance-player="${dance}"] img`).waitFor()
       assert.equal(await page.locator('#thong-tin [data-story="calendar"]').count(), 1)
     }
 
     await page.getByRole('button', { name: 'Bật nhạc nền' }).click()
     await page.getByRole('button', { name: 'Mở trình phát nhạc' }).click()
     assert.equal(await page.getByRole('radio').count(), 0, 'player does not offer invitation modes')
-    const canvas = '#bia [data-dance-2d="ateez-bad"][data-ready="true"] canvas'
-    await page.waitForFunction(selector => Number(document.querySelector(selector)?.dataset.frame) > 0, canvas)
-    const frame = await page.locator(canvas).getAttribute('data-frame')
-    await page.waitForFunction(({ selector, frame }) => {
-      const next = document.querySelector(selector)?.dataset.frame
-      return next !== undefined && next !== frame
-    }, { selector: canvas, frame })
+    const video = '#bia [data-dance-2d="ateez-bad"][data-ready="true"] video'
+    await page.waitForFunction(selector => document.querySelector(selector)?.currentTime > 0.5, video)
+    const time = await page.locator(video).evaluate(clip => clip.currentTime)
+    await page.waitForFunction(({ video, time }) => document.querySelector(video)?.currentTime > time + 0.2, { video, time })
     await page.goto(base, { waitUntil: 'networkidle' })
     await page.locator('#bia [data-story="welcome"]').waitFor()
     assert.equal(await page.locator('[data-dance-2d]').count(), 0)
