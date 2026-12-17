@@ -31,7 +31,7 @@ export function Gallery({ content }: { content: WeddingContent }) {
     <SceneShell ref={ref} id="album" light="golden" labelledBy="gallery-title" className={styles.scene}>
       <Stationery seed={21} decoration="compact" />
       <header className={styles.header}>
-        <SectionTitle id="gallery-title">Ảnh cưới</SectionTitle>
+        <SectionTitle id="gallery-title">Khoảnh khắc chung đôi</SectionTitle>
         <HeadingCharacter><ChibiStory kind="album" /></HeadingCharacter>
       </header>
       {photos.length === 0 && !video && <PendingNote>ảnh cưới và video.</PendingNote>}

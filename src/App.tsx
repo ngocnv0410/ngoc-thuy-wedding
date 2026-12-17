@@ -83,7 +83,7 @@ function App() {
     { id: 'bia', label: 'Bìa thiệp' },
     { id: 'thong-tin', label: 'Thông tin hôn lễ' },
     ...(showLocations ? [{ id: 'dia-diem', label: 'Địa điểm tổ chức' }] : []),
-    ...(showGallery ? [{ id: 'album', label: 'Ảnh cưới' }] : []),
+    ...(showGallery ? [{ id: 'album', label: 'Khoảnh khắc chung đôi' }] : []),
     ...(guestbookEnabled ? [{ id: 'loi-chuc', label: 'Lời chúc phúc' }] : []),
     { id: 'mung-cuoi', label: 'Lời cảm tạ' },
   ]
