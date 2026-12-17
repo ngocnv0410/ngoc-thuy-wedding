@@ -19,6 +19,7 @@ export class MusicPlayer {
   private fadeFrame = 0
   private intent = 0
   private suspended = false
+  private background = false
   private listeners = new Set<Listener>()
   private state: MusicState = { playing: false, wanted: false, requested: false, loading: false, error: false }
 
@@ -41,6 +42,30 @@ export class MusicPlayer {
       this.audio.src = src
     }
     this.update({ playing: false, wanted: false, requested: false, loading: false, error: false })
+  }
+
+  bindPageLifecycle() {
+    const hide = () => {
+      this.background = true
+      this.suspended = false
+      // A locked phone can freeze animation frames before the usual fade ends.
+      this.pause(true)
+    }
+    const sync = () => {
+      if (document.hidden) hide()
+      else this.background = false
+    }
+    document.addEventListener('visibilitychange', sync)
+    document.addEventListener('freeze', hide)
+    window.addEventListener('pagehide', hide)
+    window.addEventListener('pageshow', sync)
+    sync()
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      document.removeEventListener('freeze', hide)
+      window.removeEventListener('pagehide', hide)
+      window.removeEventListener('pageshow', sync)
+    }
   }
 
   private positionStart() {
@@ -92,8 +117,12 @@ export class MusicPlayer {
       this.positionStart()
       this.play()
     })
-    audio.addEventListener('play', () => this.update({ wanted: true, requested: true, error: false }))
+    audio.addEventListener('play', () => {
+      if (this.background) return this.pause(true)
+      if (!audio.paused) this.update({ wanted: true, requested: true, error: false })
+    })
     audio.addEventListener('playing', () => {
+      if (this.background) return this.pause(true)
       // A queued seek/loop event must not cancel a guest-requested fade-out.
       if (!this.state.wanted) return
       this.positionStart()
@@ -167,6 +196,7 @@ export class MusicPlayer {
 
   /** Call synchronously inside the guest's click/tap, including on iPhone. */
   play() {
+    if (this.background) return
     const audio = this.ensureAudio()
     if (!audio) return
     if (this.playing && !audio.paused) return
@@ -188,12 +218,12 @@ export class MusicPlayer {
     })
   }
 
-  pause() {
+  pause(immediate = false) {
     ++this.intent
     const wasPlaying = this.playing
     this.update({ wanted: false, playing: false, loading: false })
     cancelAnimationFrame(this.fadeFrame)
-    if (wasPlaying) this.fade(0, FADE_OUT_MS, () => this.audio?.pause())
+    if (wasPlaying && !immediate) this.fade(0, FADE_OUT_MS, () => this.audio?.pause())
     else this.audio?.pause()
   }
 

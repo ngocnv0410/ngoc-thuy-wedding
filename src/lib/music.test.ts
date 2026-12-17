@@ -55,6 +55,48 @@ describe('background piano', () => {
     vi.unstubAllGlobals()
   })
 
+  it('pauses synchronously when hidden and requires a new choice after unlock', () => {
+    const doc = Object.assign(new EventTarget(), { hidden: false })
+    vi.stubGlobal('document', doc)
+    vi.stubGlobal('window', new EventTarget())
+    const release = player.bindPageLifecycle()
+    player.play()
+    audio.start()
+    audio.currentTime = 8
+    doc.hidden = true
+    doc.dispatchEvent(new Event('visibilitychange'))
+    expect(audio.paused).toBe(true)
+    expect(player.getSnapshot()).toMatchObject({ wanted: false, playing: false, loading: false })
+    player.play()
+    expect(audio.play).toHaveBeenCalledOnce()
+    void audio.play() // A native lock-screen play event must not bypass the guard.
+    expect(audio.paused).toBe(true)
+    doc.hidden = false
+    doc.dispatchEvent(new Event('visibilitychange'))
+    expect(audio.paused).toBe(true)
+    expect(player.currentTime).toBe(8)
+    player.toggle()
+    expect(audio.paused).toBe(false)
+    release()
+  })
+
+  it.each(['pagehide', 'freeze'])('stops a fading track on %s and cancels gallery resume', event => {
+    vi.stubGlobal('document', Object.assign(new EventTarget(), { hidden: false }))
+    vi.stubGlobal('window', new EventTarget())
+    const release = player.bindPageLifecycle()
+    player.play()
+    audio.start()
+    player.suspend()
+    expect(audio.paused).toBe(false)
+    const target = event === 'freeze' ? document : window
+    target.dispatchEvent(new Event(event))
+    expect(audio.paused).toBe(true)
+    window.dispatchEvent(new Event('pageshow'))
+    player.resume()
+    expect(audio.play).toHaveBeenCalledOnce()
+    release()
+  })
+
   it('mounts one looping audio element without autoplaying or preloading it', () => {
     const container = { append: vi.fn() } as unknown as HTMLElement
     const unmount = player.mountControls(container, 'Canon in D')

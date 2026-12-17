@@ -44,6 +44,8 @@ function App() {
   const [invitationVersion, setInvitationVersion] = useState(0)
   const focusHero = useRef(false)
 
+  useLayoutEffect(() => music.bindPageLifecycle(), [])
+
   useLayoutEffect(() => {
     const root = document.documentElement
     if (opening) root.dataset.opening = 'on'
