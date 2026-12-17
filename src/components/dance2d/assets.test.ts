@@ -1,7 +1,24 @@
 import { readFileSync, statSync } from 'node:fs'
+import sharp from 'sharp'
 import { describe, it, expect } from 'vitest'
-import type { SpriteClip } from './frames'
-for (const [id, fps] of [['ateez-bad', 24], ['bang-bang-bang', 24]] as const) {
+import { frameAt, frameRect, type SpriteClip } from './frames'
+
+it('keeps the left side of the BAD veil clear during the profile turn', async () => {
+  const dir = 'public/dance/ateez-bad/'
+  const clip: SpriteClip = JSON.parse(readFileSync(dir + 'manifest.json', 'utf8'))
+  if (!('atlases' in clip)) throw new Error('Missing BAD sprite sheets')
+  // At 14⅓ s, the old underside exposed a dark patch below the hair.
+  const { atlas, x, y } = frameRect(clip, frameAt(clip, 14 + 1 / 3))
+  const pixels = await sharp(dir + clip.atlases[atlas])
+    .extract({
+      left: x + Math.round(clip.width * 0.5), top: y + Math.round(clip.height * 0.46),
+      width: Math.round(clip.width * 0.065), height: Math.round(clip.height * 0.15),
+    })
+    .flatten({ background: '#fff9ef' }).greyscale().raw().toBuffer()
+  expect(pixels.filter(value => value < 110).length).toBeLessThan(3)
+})
+
+for (const [id, fps] of [['ateez-bad', 30], ['bang-bang-bang', 24]] as const) {
   describe(`${id} dance assets`, () => {
     it('ships a small poster and a streamable silent H.264 clip', () => {
       const dir = `public/dance/${id}/`
@@ -17,6 +34,13 @@ for (const [id, fps] of [['ateez-bad', 24], ['bang-bang-bang', 24]] as const) {
       const header = movie.subarray(metadata, frames)
       expect(header.includes('avc1')).toBe(true)
       expect(header.includes('soun')).toBe(false)
+      if (id === 'ateez-bad') {
+        // One silent video track. Check its sample count so a 30 fps fallback
+        // re-encode cannot silently replace the 60 fps master.
+        const sizes = header.indexOf('stsz')
+        expect(sizes).toBeGreaterThan(0)
+        expect(header.readUInt32BE(sizes + 12)).toBe(1644)
+      }
     })
 
     it('contains every referenced frame with no missing atlas', () => {

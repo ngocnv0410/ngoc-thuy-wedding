@@ -4,6 +4,7 @@ import { music } from '../../lib/music'
 import { DanceStage } from './DanceStage'
 import styles from './DancePlayer.module.css'
 
+declare const __DANCE_VERSIONS__: Record<DanceId, string>
 const names: Record<DanceId, string> = { 'bang-bang-bang': 'Bang Bang Bang', 'ateez-bad': 'Bad' }
 
 /** The original audio remains the master clock, including native seeks and online overrides. */
@@ -14,6 +15,7 @@ export function DancePlayer({ dance }: { dance: DanceId }) {
   const [ready, setReady] = useState(false)
   const [waiting, setWaiting] = useState(false)
   const base = import.meta.env.BASE_URL + 'dance/' + dance + '/'
+  const version = '?v=' + __DANCE_VERSIONS__[dance]
 
   useEffect(() => {
     const clip = video.current
@@ -48,7 +50,7 @@ export function DancePlayer({ dance }: { dance: DanceId }) {
         setWaiting(true)
         if (requested) return
         requested = true
-        fetch(base + 'dance.mp4', { signal })
+        fetch(base + 'dance.mp4' + version, { signal })
           .then(response => {
             if (!response.ok) throw new Error('Dance video unavailable')
             return response.blob()
@@ -106,10 +108,10 @@ export function DancePlayer({ dance }: { dance: DanceId }) {
         URL.revokeObjectURL(url)
       }
     }
-  }, [base, fallback])
+  }, [base, version, fallback])
 
   const busy = state.wanted && (state.loading || (!fallback && waiting))
-  const poster = <img src={base + 'poster.webp'} width="320" height="240" alt="" decoding="async" />
+  const poster = <img src={base + 'poster.webp' + version} width="320" height="240" alt="" decoding="async" />
   return (
     <div className={styles.player} data-anim="portrait" data-dance-player={dance}>
       <div className={styles.stage} aria-hidden="true">

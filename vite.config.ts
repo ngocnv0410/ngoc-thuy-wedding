@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { imagetools } from 'vite-imagetools'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { escapeHtml, share, shareImageVersion, shareMetaTags } from './scripts/share.ts'
 
@@ -24,6 +25,16 @@ function shareMeta(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Poster and video keep stable file names in public/. Refresh them together
+  // on returning phones only when the selected dance changes.
+  define: {
+    __DANCE_VERSIONS__: JSON.stringify(Object.fromEntries(['ateez-bad', 'bang-bang-bang'].map(id => {
+      const dir = new URL(`./public/dance/${id}/`, import.meta.url)
+      const hash = createHash('sha256')
+      for (const name of ['poster.webp', 'dance.mp4']) hash.update(readFileSync(new URL(name, dir)))
+      return [id, hash.digest('hex').slice(0, 12)]
+    }))),
+  },
   // GitHub Pages phục vụ site dưới /<tên-repo>/: workflow deploy đặt BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
   plugins: [

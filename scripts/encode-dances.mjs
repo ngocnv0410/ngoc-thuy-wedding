@@ -1,12 +1,10 @@
-// Repack the two existing transparent animations for the native mobile video decoder.
+// Repack BANG. BAD uses its original 60 fps renders via pack-bad-sprites.mjs.
 // Run from the repository root with ffmpeg (libx264) installed.
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
+import { encodeVideo } from './encode-video.mjs'
 import { readFile } from 'node:fs/promises'
-import { pipeline } from 'node:stream/promises'
 import sharp from 'sharp'
 
-for (const id of ['bang-bang-bang', 'ateez-bad']) {
+async function encodeSheets(id) {
   const dir = 'public/dance/' + id + '/'
   const { width, height, fps, frameCount, columns, atlases, perAtlas } =
     JSON.parse(await readFile(dir + 'manifest.json', 'utf8'))
@@ -31,12 +29,7 @@ for (const id of ['bang-bang-bang', 'ateez-bad']) {
     if (frame !== frameCount) throw new Error('Incomplete animation: ' + id)
   }
 
-  const encoder = spawn('ffmpeg', [
-    '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pixel_format', 'rgb24',
-    '-video_size', width + 'x' + height, '-framerate', String(fps), '-i', 'pipe:0',
-    '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-crf', '20',
-    '-g', String(fps * 2), '-movflags', '+faststart', dir + 'dance.mp4',
-  ], { stdio: ['pipe', 'ignore', 'inherit'] })
-  const [[code]] = await Promise.all([once(encoder, 'close'), pipeline(frames(), encoder.stdin)])
-  if (code !== 0) throw new Error('Could not encode ' + id)
+  await encodeVideo(dir, frames(), { width, height, fps, crf: 20 })
 }
+
+await encodeSheets('bang-bang-bang')

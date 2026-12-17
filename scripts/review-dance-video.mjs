@@ -15,10 +15,10 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]]) {
       page.on('pageerror', error => errors.push(error.message))
       const requests = []
       page.on('request', request => {
-        if (request.url().includes('/dance/')) requests.push(request.url())
+        if (request.url().includes('/dance/')) requests.push(new URL(request.url()).pathname)
       })
       await page.addInitScript(() => sessionStorage.setItem('thiep-da-mo', '1'))
-      await page.route('**/dance/*/dance.mp4', async route => {
+      await page.route(url => url.pathname.endsWith('/dance/' + dance + '/dance.mp4'), async route => {
         await new Promise(resolve => setTimeout(resolve, 1200))
         await route.continue().catch(() => {})
       })
@@ -49,7 +49,7 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]]) {
         return { total: q.totalVideoFrames, dropped: q.droppedVideoFrames, drift: Math.abs(v.currentTime - document.querySelector('audio').currentTime) }
       })
       console.log(name, mode, quality)
-      assert(quality.total > 400 && quality.dropped < quality.total * 0.1)
+      assert(quality.total > (mode === 'bad' ? 1200 : 400) && quality.dropped < quality.total * 0.1)
       assert(quality.drift < 0.18)
       await page.waitForFunction(() => document.querySelector('audio').currentTime < 2)
       await page.waitForFunction(aligned)
@@ -76,7 +76,7 @@ for (const [name, engine] of [['webkit', webkit], ['chromium', chromium]]) {
     page.on('pageerror', error => errors.push(error.message))
     const animations = []
     page.on('request', request => {
-      if (request.url().includes('/dance/') && !request.url().endsWith('poster.webp')) animations.push(request.url())
+      if (request.url().includes('/dance/') && !new URL(request.url()).pathname.endsWith('/poster.webp')) animations.push(request.url())
     })
     await page.goto(base + '?music=bad')
     await page.getByRole('button', { name: 'Mở thiệp', exact: true }).click()

@@ -42,10 +42,19 @@ extern "C" void draw(int W, int H, unsigned char *im, float *z, int N, int *t,
                  C * uv[t[2] * n + j];
         };
         if (S) {
-          auto T = tex + 3 * (clamp(int(interp(0, 2) * S), 0, S - 1) +
-                              S * clamp(int(interp(1, 2) * S), 0, S - 1));
-          for (int j = 0; j < 3; j++)
-            im[4 * k + j] = min(255.f, T[j] * 1.05f);
+          // Bilinear sampling avoids shimmering on hair and cloth in motion.
+          float tx = clamp(interp(0, 2) * S - .5f, 0.f, float(S - 1)),
+                ty = clamp(interp(1, 2) * S - .5f, 0.f, float(S - 1));
+          int u0 = int(tx), v0 = int(ty);
+          auto T = tex + 3 * (u0 + S * v0);
+          int dx = u0 + 1 < S ? 3 : 0, dy = v0 + 1 < S ? 3 * S : 0;
+          tx -= u0;
+          ty -= v0;
+          for (int j = 0; j < 3; j++) {
+            float upper = T[j] * (1 - tx) + T[j + dx] * tx;
+            float lower = T[j + dy] * (1 - tx) + T[j + dy + dx] * tx;
+            im[4 * k + j] = min(255.f, (upper * (1 - ty) + lower * ty) * 1.05f);
+          }
         } else
           for (int j = 0; j < 3; j++)
             im[4 * k + j] = clamp(interp(j, 3), 0.f, 255.f);

@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy.spatial.transform import Rotation as R
 from scipy.ndimage import gaussian_filter1d
+from scipy.interpolate import CubicSpline
 
 # Fail before sending buffers from incompatible assets to the native rasterizer.
 for filename, digest in {
@@ -17,6 +18,16 @@ for filename, digest in {
     if sha256(Path(filename).read_bytes()).hexdigest() != digest:
         raise ValueError(f"Unexpected version of {filename}")
 motion = json.load(open("badInPlaceMotion.json"))
+SOURCE_FPS = motion["fps"]
+SAMPLES = len(motion["frames"])
+FPS = 60
+COUNT = SAMPLES * FPS // SOURCE_FPS
+
+
+def periodic(track):
+    return CubicSpline(
+        np.arange(SAMPLES + 1), np.concatenate([track, track[:1]]), bc_type="periodic"
+    )
 
 
 class Actor:
@@ -76,8 +87,7 @@ class Actor:
     def pose(self, t):
         m = self.base.copy()
         if t >= 0:
-            j = int(t)
-            q = self.q[j] * (1 - t + j) + self.q[min(j + 1, 821)] * (t - j)
+            q = self.curve(t)
             m[self.bi, :3, :3] = R.from_quat(q[:, :4]).as_matrix()
             m[self.bi, :3, 1] *= q[:, 4, None]
         for i in sorted(self.parents, reverse=True):
@@ -119,7 +129,52 @@ for a in actors:
         np.where((q[1:, :, :4] * q[:-1, :, :4]).sum(2) < 0, -1, 1), axis=0
     )
     q[1:, :, :4] *= signs[:, :, None]
-    a.q = gaussian_filter1d(q, 0.75, axis=0)
+    assert np.all((q[-1, :, :4] * q[0, :, :4]).sum(1) > 0)
+    a.curve = periodic(gaussian_filter1d(q, 1.1, axis=0, mode="wrap"))
+
+
+def smoothstep(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def prepare_veil(a):
+    # The underside of the veil shares dark hair texels. Give the fabric
+    # its own material in bind space so neither lighting nor head turns
+    # can expose the original UV seams. Keep the dress texture intact.
+    x, y, z = a.pos.T
+    radius = np.hypot(x, z)
+    flare = (radius > 0.59 - 0.60 * y) & (y > 0.18)
+    fabric = (z < -0.075) & (y < 0.91) & (flare | (y > 0.56))
+    fabric |= (z < -0.105) & (y >= 0.91) & (y < 1.108) & (radius > 0.246)
+    fabric |= (z < -0.065) & (y > 0.45) & (y < 1.025) & (np.abs(x) > 0.25)
+    on_veil = fabric[a.tri].sum(axis=1) >= 2
+    a.veil, a.tri = a.tri[on_veil], a.tri[~on_veil]
+    # Use a separate texture on the dress lining and hem. The same source
+    # atlas contains skin and hair, so do not modify it on the head.
+    dress = (y < 0.773) | ((y < 0.85) & (np.abs(x) > 0.08))
+    lining = dress[a.tri].sum(axis=1) >= 2
+    a.dress, a.tri = a.tri[lining], a.tri[~lining]
+    a.ivory = a.tex.copy()
+    a.ivory[
+        (a.tex[:, :, 1] < 147) | ((a.tex[:, :, 0].astype(int) - a.tex[:, :, 2]) > 37)
+    ] = [204, 190, 181]
+    # Satin folds are fixed to the cloth, including the reverse side.
+    width = 0.562 - 0.252 * y
+    s = x / width
+    wave = 6.3 * np.pi * s + 0.65 * np.sin(9 * s)
+    value = 218 + 8 * np.cos(wave) + 4 * np.sin(1.92 * wave) + 4 * s - 9 * y
+    a.silk = value[:, None] + [9, 5, 5]
+
+    # Smoothly distribute the hair attachment over the length of the veil.
+    # Avoid pulling just a few vertices into the moving head or the dress.
+    mix = smoothstep((y - 0.18) / 0.82) * smoothstep((-0.085 - z) / 0.08)
+    mix *= smoothstep((radius - (0.56 - 0.59 * y)) / 0.09)
+    a.pin = mix[:, None].astype("f")
+    a.anchor = np.column_stack((a.pos, np.ones(len(a.pos), "f")))
+
+
+prepare_veil(actors[1])
 
 
 def draw(v, t, uv, tex=None):
@@ -145,7 +200,7 @@ def render(i):
     W, H = 352 * ss, 264 * ss
     im = np.zeros((H, W, 4), "B")
     z = np.full((H, W), -1000, "f")
-    t = min(821, i * 1.25)
+    t = i * SOURCE_FPS / FPS
     for a in actors:
         m = a.pose(t)
         skin = np.ascontiguousarray(m[a.idx] @ a.inv, "f")
@@ -153,6 +208,11 @@ def render(i):
         lib.skin(len(v), ptr(a.pos), ptr(a.j), ptr(a.w), ptr(skin), ptr(v))
         scale = 130 if a.isg else 137
         offset = [90 if a.isg else 243, 246 + scale * v[:, 1].min(), 0]
+        if not a.isg:
+            head = skin[a.idx.index(a.names.index("head"))]
+            v += a.pin * (a.anchor @ head[:3].T - v)
+            draw(v, a.veil, a.silk)
+            draw(v, a.dress, a.uv, a.ivory)
         draw(v, a.tri, a.uv, a.tex)
         arms(a, m, t)
     img = Image.fromarray(im)
@@ -161,7 +221,7 @@ def render(i):
         bg.paste(img, mask=img.getchannel("A"))
         bg.resize((704, 528), Image.Resampling.LANCZOS).save(f"s{i}.png")
     else:
-        img.resize((352, 264), Image.Resampling.LANCZOS).save(
+        img.resize((416, 312), Image.Resampling.LANCZOS).save(
             f"frames/bad-{i:04}.png", compress_level=2
         )
 
@@ -203,21 +263,18 @@ def tube(p, q, r, s, color, roundEnds=True):
     draw(xyz.reshape(-1, 3), tri, rgb.reshape(-1, 3))
 
 
-def arms(a, m, t):
+def directions(a, m, t):
     def bone(key):
         return m[a.names.index(key), :3, 3]
 
-    j = int(t)
-    pose = unit(dirs[j] * (1 - t + j) + dirs[min(821, j + 1)] * (t - j))
-    skin = [255, 193, 161]
-    jacket = [121, 84, 69]
-    lace = [255, 249, 238]
+    pose = dirs[t]
+    result = []
     across = unit(bone("upperArmR") - bone("upperArmL"))
     forward = unit(np.cross(across, [0, 1, 0]))
     up = np.cross(forward, across)
     for k, side in enumerate(["L", "R"]):
         out = across * (2 * k - 1)
-        shoulder = bone("upperArm" + side) - out * 0.014 + forward * 0.026
+
         u, v = pose[k]
         # Keep elbows outside the bodice, redirect inward swings towards the camera.
         # The veil sits close to the back of the arm. Preserve visible side travel.
@@ -244,12 +301,56 @@ def arms(a, m, t):
             u = unit(u + forward * max(0, -u @ up) * 0.48)
             v = unit(v + forward * max(0, -v @ up) * 0.42)
         if k == 0:
+            # Let the left wrist sweep down in front during the fast chest pull.
+            sweep = np.exp(-(((t - 236) / 4.8) ** 2))
+            v = unit(v + sweep * (forward * 0.78 - up * 0.76))
             accent = np.exp(-(((t - 526) / 25) ** 4))
             u = unit(u + accent * (out * 0.82 - up * 0.51))
             v = unit(v + accent * (forward * 0.82 - up * 0.55))
-        elbow = shoulder + u * 0.188
+
         if v @ out < 0:
             v = unit(v + forward * max(0, 0.38 - v @ forward) * min(1, -2 * v @ out))
+        result.append([u, v])
+    return result
+
+
+def prepare_motion(a):
+    # Filtering landmarks alone misses direction flips introduced by the
+    # character's joint constraints. Smooth the corrected tracks, then fit
+    # a periodic cubic curve before resolving the fixed-length limbs.
+    tracks = np.array([directions(a, a.pose(i), i) for i in range(SAMPLES)])
+    tracks = unit(gaussian_filter1d(tracks, 1.0, axis=0, mode="wrap"))
+    # Space fast wrist turns along an arc. A single Cartesian average
+    # of nearly opposite forearms crosses zero, causing a visible snap.
+    for _ in range(6):
+        midpoint = unit(np.roll(tracks, 1, axis=0) + np.roll(tracks, -1, axis=0))
+        amount = np.clip(
+            3 * np.linalg.norm(midpoint - tracks, axis=-1, keepdims=True), 0.12, 0.48
+        )
+        tracks = unit(tracks + (midpoint - tracks) * amount)
+    a.limbs = periodic(tracks)
+
+
+for a in actors:
+    prepare_motion(a)
+
+
+def arms(a, m, t):
+    def bone(key):
+        return m[a.names.index(key), :3, 3]
+
+    skin = [255, 193, 161]
+    jacket = [121, 84, 69]
+    lace = [255, 249, 238]
+    across = unit(bone("upperArmR") - bone("upperArmL"))
+    forward = unit(np.cross(across, [0, 1, 0]))
+    up = np.cross(forward, across)
+    pose = unit(a.limbs(t))
+    for k, side in enumerate(["L", "R"]):
+        out = across * (2 * k - 1)
+        shoulder = bone("upperArm" + side) - out * 0.014 + forward * 0.026
+        u, v = pose[k]
+        elbow = shoulder + u * 0.188
         bend = u @ v
         if bend < -0.72:
             v = unit(-0.72 * u + 0.694 * unit(v - bend * u))
@@ -289,5 +390,5 @@ if __name__ == "__main__":
     with mp.get_context("fork").Pool(6) as pool:
         pool.map(
             render,
-            list(map(int, sys.argv[2:])) if "samples" in sys.argv else range(658),
+            list(map(int, sys.argv[2:])) if "samples" in sys.argv else range(COUNT),
         )

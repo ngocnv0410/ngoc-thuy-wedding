@@ -83,14 +83,15 @@ cuối thiệp vẫy chào. Chibi giữ nguyên vị trí chân khi diễn các 
 BANG BANG và BAD có vũ đạo theo nhạc trên bìa. Các chương còn lại giữ cử chỉ riêng.
 
 Hai liên kết nhạc có bìa riêng với vòm nhẫn vàng và nút phát ngay dưới cặp đôi.
-Trước khi bật nhạc chỉ tải ảnh tĩnh khoảng 8 KB cho điệu nhảy đã chọn. Khi bật nhạc,
-trình duyệt phát video H.264 không tiếng ở 24 fps (khoảng 0,96 MB cho BANG BANG BANG
-và 1,54 MB cho BAD). Đồng hồ nhạc điều khiển tua, tạm dừng, phát lặp và trở lại bìa.
+Trước khi bật nhạc chỉ tải ảnh tĩnh dưới 16 KB cho điệu nhảy đã chọn. Khi bật nhạc,
+trình duyệt phát video H.264 không tiếng. BANG BANG BANG chạy ở 24 fps (khoảng 0,96 MB),
+BAD ở 60 fps (khoảng 1,63 MB). Đồng hồ nhạc điều khiển tua, tạm dừng, phát lặp và trở lại bìa.
 Khi cuộn khỏi bìa, video dừng và nhạc tiếp tục. Chế độ giảm chuyển động giữ ảnh tĩnh.
 Nếu video gặp lỗi, thiệp dùng lại bộ WebP theo từng nhóm 16 khung hình.
 
-Sau khi thay bộ WebP, chạy `node scripts/encode-dances.mjs` (cần FFmpeg có libx264)
-để cập nhật video và ảnh tĩnh. Xem [hướng dẫn kiểm tra trên điện thoại](docs/2.5d-dance.md).
+Sau khi thay bộ WebP của BANG BANG BANG, chạy `node scripts/encode-dances.mjs` (cần FFmpeg có libx264)
+để cập nhật video và ảnh tĩnh. Với BAD, [dựng trực tiếp từ mô hình](scripts/bad/README.md)
+để xuất video 60 fps và bộ WebP 30 fps. Xem [hướng dẫn kiểm tra trên điện thoại](docs/2.5d-dance.md).
 
 Kiểm tra chuyển động theo chương và chân đứng yên trên bản build/preview bằng
 `node scripts/review-chapter-motion.mjs` (mặc định preview ở cổng 4174; có thể đặt
